@@ -151,4 +151,16 @@ stage lake env bash checks/history-mutations.sh
 usage_failure 'unknown history scenario' history unknown
 usage_failure 'history <accepted|forged-transaction|missing-relevant|irrelevant-extras|root-comparison-removed|context-dependent-relevance|cancelling-pair>' history
 echo "HISTORY-GATE passed journeys=7 state=primary-under-state-root-collision-resistance sequence=conditional-on-history-commitment-injectivity mutations=root-comparison-removed,context-dependent-relevance,state-root-projection"
+stage lake env lean Lockness/Tests/TwoTree.lean
+stage lake env lean Lockness/Counterexamples/TwoTreeRefutation.lean
+stage lake exe lockness-sim two-tree address-member
+stage lake exe lockness-sim two-tree asset-member
+stage lake exe lockness-sim two-tree substituted-tree-root
+stage lake exe lockness-sim two-tree wrong-point
+stage lake exe lockness-sim two-tree one-tree-root
+stage lake exe lockness-sim two-tree unhashed-leaf
+stage lake env bash checks/two-tree-mutations.sh
+usage_failure 'unknown two-tree scenario' two-tree unknown
+usage_failure 'two-tree <address-member|asset-member|substituted-tree-root|wrong-point|one-tree-root|unhashed-leaf>' two-tree
+echo "TWO-TREE-GATE passed journeys=6 membership=both-trees-over-combined-root leaf=hashed-output combination=binds-both-roots mutations=combination-check-removed,unhashed-leaf,wrong-tree-root"
 echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"

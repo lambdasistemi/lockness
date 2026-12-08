@@ -57,3 +57,9 @@ import Lockness.Counterexamples.HistoryFixtures
 import Lockness.Counterexamples.HistoryRefutation
 import Lockness.Tests.History
 import Lockness.Sim.History
+import Lockness.TwoTree
+import Lockness.TwoTreeProofs
+import Lockness.Counterexamples.TwoTreeFixtures
+import Lockness.Counterexamples.TwoTreeRefutation
+import Lockness.Tests.TwoTree
+import Lockness.Sim.TwoTree

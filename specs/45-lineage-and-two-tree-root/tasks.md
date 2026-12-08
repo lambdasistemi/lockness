@@ -2,11 +2,11 @@
 
 ## Two-tree root
 
-- [ ] two-tree-types: scheme, answer, claim, honest premises.
-- [ ] two-tree-check: verifyMember and acceptMember with refusals at the selected point.
-- [ ] two-tree-member-soundness: prove MemberSoundness for both trees.
-- [ ] two-tree-counterexamples: one-tree combination and unhashed leaf, compiled witnesses and refutations.
-- [ ] two-tree-controls: mutation script and journeys wired into the model gate.
+- [x] two-tree-types: scheme, answer, claim, honest premises.
+- [x] two-tree-check: verifyMember and acceptMember with refusals at the selected point.
+- [x] two-tree-member-soundness: prove MemberSoundness for both trees.
+- [x] two-tree-counterexamples: one-tree combination and unhashed leaf, compiled witnesses and refutations.
+- [x] two-tree-controls: mutation script and journeys wired into the model gate.
 
 ## Lineage completeness
 
