@@ -69,3 +69,9 @@ import Lockness.Counterexamples.LineageFixtures
 import Lockness.Counterexamples.LineageRefutation
 import Lockness.Tests.Lineage
 import Lockness.Sim.Lineage
+import Lockness.Frontier
+import Lockness.FrontierProofs
+import Lockness.Counterexamples.FrontierFixtures
+import Lockness.Counterexamples.FrontierRefutation
+import Lockness.Tests.Frontier
+import Lockness.Sim.Frontier
