@@ -18,7 +18,7 @@ names and map keys.
 | transaction input | map: `tx-id`, `index` (unsigned) |
 | output | byte string: the output's bytes exactly as they appear inside the CBOR of the transaction that created it, whichever provider serves it; never re-encoded |
 | output entry | map: `input` (transaction input), `output` |
-| transaction material | map: `tx` (byte string, the transaction exactly as it appears in its block: body, witness set, auxiliary data), `valid` (the block's validity flag) |
+| transaction material | map: `body`, `witnesses` and optional `auxiliary` (byte strings: each component exactly as it appears in its block, where the body, the witness set and the auxiliary data sit in separate collections), `valid` (boolean: false exactly when the block lists the transaction among its invalid transactions). The transaction id is the hash of `body`; an output's bytes are a slice of `body`. There is no second validity flag: the standalone four-element transaction encoding is not used |
 
 ## Session
 
@@ -51,12 +51,12 @@ it (the verdict model), so the format does not forbid it.
 | Operation | Input | Answer value | Witness allowed |
 | --- | --- | --- | --- |
 | `outputs` | `output-query` | array of output entries | yes: the four version-one kinds |
-| `protocol-parameters` | none | map of the protocol parameters in force, every field defined by the CDDL (no ledger bytes) | yes: `protocol-parameters` kind (later versions) |
+| `protocol-parameters` | none | map of the protocol parameters in force, every field defined by the CDDL (no ledger bytes), each integer field bounded as the ledger's own CDDL bounds it | yes: `protocol-parameters` kind (later versions) |
 | `tip` | none | map `slot`, `block-hash`, `height`, `block-time` (seconds) | never |
 | `network-time` | none | map `system-start` (milliseconds since the Unix epoch), `eras` (non-empty array of era summaries) | yes: `era-history` kind (later versions) |
 | `served-network` | none | network | no |
 | `script-registered` | script hash | boolean | no |
-| `mint-record` | asset | `null` or map `mint-tx` (transaction id), `spent` (array of transaction inputs), `supply` (integer) | no |
+| `mint-record` | asset | `null` or map `mint-tx` (transaction id), `spent` (array of transaction inputs), `supply` (unsigned integer: the asset's current total supply) | no |
 | `history` | map `asset`, optional `from-height`, optional `through-height` | array of history blocks | no |
 | `inclusion` | non-empty array of transaction ids | array, one per id in order: `["included", chain point, confirmations]` or `["not-found"]` | no |
 | `transactions` | non-empty array of transaction ids | array, one per id in order, of transaction material | no |

@@ -18,7 +18,7 @@ answers with, an example of it, and the examples a decoder must reject.
 | seam-objects-covered | The CDDL defines the session (with its binding and capability profile), the inputs of every seam operation, the answer of every seam operation, the evidence an answer may carry, and the provider refusals. |
 | layer-zero-expressible | A capability profile with no point binding and no evidence kinds is valid; a session with an unbound binding is valid; an answer with no witness is valid for every operation. |
 | evidence-where-routed | Only answers whose operation has an evidence kind may carry a witness. The tip answer never carries one. |
-| opaque-ledger-bytes | Outputs, transactions as they appear in blocks, protocol parameters and proofs are byte strings, never re-encoded fields. |
+| opaque-ledger-bytes | Outputs, the components of transactions as they appear in blocks, and proofs are byte strings, never re-encoded fields. Protocol parameters and network time are maps the format defines, with no ledger bytes. |
 | corpus-valid | At least one valid example per top-level object, including an answer of an unbound session with no witness. |
 | corpus-invalid | Invalid examples that a decoder must reject, each a minimal change of a named valid example, with the change and the reason recorded; each is rejected by the validator for that reason. |
 | corpus-readable | Every example has a human-readable rendering checked to match its binary form. |
