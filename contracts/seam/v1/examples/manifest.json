@@ -34,6 +34,13 @@
       "of": "valid/answer-transactions.cbor",
       "transaction": 0,
       "output": 1
+    },
+    {
+      "example": "valid/answer-outputs-asset-witness.cbor",
+      "entry": 0,
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0,
+      "output": 1
     }
   ],
   "transaction-ids": [
@@ -734,6 +741,54 @@
         "/value/cost-models/plutus-v3/0"
       ],
       "error-contains": "[9223372036854775808, [:range, -9223372036854775808..9223372036854775807, Integer], "
+    },
+    {
+      "path": "valid/session-bound-later-evidence.cbor",
+      "rule": "session",
+      "expect": "accept",
+      "about": "Session bound to a chain point, whose profile lists the four version-one evidence kinds and the two kinds defined for later versions, protocol-parameters and era-history."
+    },
+    {
+      "path": "valid/answer-outputs-asset-witness.cbor",
+      "rule": "outputs-answer",
+      "expect": "accept",
+      "about": "Answer of outputs from a bound session, with asset-membership and asset-completeness witnesses."
+    },
+    {
+      "path": "invalid/session-layer-zero-with-later-evidence.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-layer-zero.cbor",
+      "change": "lists the era-history kind, defined for later versions, in a profile whose binds-points is false",
+      "reason": "a profile that does not bind points serves no evidence kind, whether defined for version one or for later versions",
+      "changed-at": [
+        "/profile/evidence"
+      ],
+      "error-contains": "[[\"era-history\"], [:array]"
+    },
+    {
+      "path": "invalid/answer-outputs-asset-witness-missing-partner-root.cbor",
+      "rule": "outputs-answer",
+      "expect": "reject",
+      "base": "valid/answer-outputs-asset-witness.cbor",
+      "change": "removes partner-root from the asset-membership witness",
+      "reason": "an asset evidence object carries the root of the other tree, so a terminal can recompute the combined root",
+      "changed-at": [
+        "/witness/0/partner-root"
+      ],
+      "error-contains": "not reached at 0 in array [{\\\"kind\\\" => \\\"asset-membership\\\", \\\"proof\\\" =>"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-wrong-witness-kind.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters-witness.cbor",
+      "change": "replaces the kind of the protocol-parameters witness with era-history",
+      "reason": "a protocol-parameters answer admits only the protocol-parameters evidence kind",
+      "changed-at": [
+        "/witness/0/kind"
+      ],
+      "error-contains": "[\"era-history\", [:text, \"protocol-parameters\"], "
     }
   ]
 }

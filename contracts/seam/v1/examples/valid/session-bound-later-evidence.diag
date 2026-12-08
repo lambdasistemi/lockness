@@ -1,0 +1,15 @@
+/ Session bound to a chain point, whose profile serves the four version-one evidence kinds and the two kinds defined for later versions. /
+{
+  "session-id": "s-0003",
+  "network": 42,
+  "binding": [
+    "bound",
+    {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+  ],
+  "profile": {
+    "version": 1,
+    "binds-points": true,
+    "evidence": ["address-membership", "address-completeness", "asset-membership", "asset-completeness", "protocol-parameters", "era-history"],
+    "walks-lineage": true
+  }
+}

@@ -49,9 +49,9 @@ A later format version is added beside this directory (`v2/`), never in place.
 
 | Operation | Input rule | Answer rule | Witness | Valid examples | Rejected examples |
 | --- | --- | --- | --- | --- | --- |
-| acquire | `acquisition` | `session` | no | `acquire-latest`, `acquire-point`; `session-layer-zero`, `session-layer-zero-walks-lineage`, `session-bound` | `session-layer-zero-with-evidence`, `session-block-hash-31-bytes`, `session-unknown-binding-tag`, `session-unknown-evidence-kind`, `session-unknown-key`, `session-missing-walks-lineage` |
-| `outputs` | `outputs-request` | `outputs-answer` | the four version-one kinds | `request-outputs-*` (address, asset, policy, input, reference-script, any-of, nested); `answer-outputs-unbound`, `answer-outputs-bound-witness`, `answer-outputs-empty` | `request-any-of-empty`, `request-input-tx-id-31-bytes`, `answer-output-decoded`, `answer-witness-empty` |
-| `protocol-parameters` | `protocol-parameters-request` | `protocol-parameters-answer` | `protocol-parameters` kind (later versions) | `answer-protocol-parameters`, `answer-protocol-parameters-witness` | `answer-protocol-parameters-as-bytes`, `answer-protocol-parameters-missing-field`, `answer-protocol-parameters-zero-denominator`, `answer-protocol-parameters-ex-units-2-63`, `answer-protocol-parameters-cost-coefficient-2-63` |
+| acquire | `acquisition` | `session` | no | `acquire-latest`, `acquire-point`; `session-layer-zero`, `session-layer-zero-walks-lineage`, `session-bound`, `session-bound-later-evidence` (a profile that also lists `protocol-parameters` and `era-history`) | `session-layer-zero-with-evidence`, `session-layer-zero-with-later-evidence`, `session-block-hash-31-bytes`, `session-unknown-binding-tag`, `session-unknown-evidence-kind`, `session-unknown-key`, `session-missing-walks-lineage` |
+| `outputs` | `outputs-request` | `outputs-answer` | the four version-one kinds | `request-outputs-*` (address, asset, policy, input, reference-script, any-of, nested); `answer-outputs-unbound`, `answer-outputs-bound-witness` (address-membership and address-completeness witnesses), `answer-outputs-asset-witness` (asset-membership and asset-completeness witnesses), `answer-outputs-empty` | `answer-outputs-asset-witness-missing-partner-root`, `request-any-of-empty`, `request-input-tx-id-31-bytes`, `answer-output-decoded`, `answer-witness-empty` |
+| `protocol-parameters` | `protocol-parameters-request` | `protocol-parameters-answer` | `protocol-parameters` kind (later versions) | `answer-protocol-parameters`, `answer-protocol-parameters-witness` | `answer-protocol-parameters-wrong-witness-kind`, `answer-protocol-parameters-as-bytes`, `answer-protocol-parameters-missing-field`, `answer-protocol-parameters-zero-denominator`, `answer-protocol-parameters-ex-units-2-63`, `answer-protocol-parameters-cost-coefficient-2-63` |
 | `tip` | `tip-request` | `tip-answer` | never | `answer-tip` | `answer-tip-with-witness` |
 | `network-time` | `network-time-request` | `network-time-answer` | `era-history` kind (later versions) | `answer-network-time`, `answer-network-time-witness` | `answer-network-time-wrong-witness-kind` |
 | `served-network` | `served-network-request` | `served-network-answer` | no | `answer-served-network` | `answer-served-network-with-witness`, `answer-missing-session-id` |
@@ -113,7 +113,7 @@ Conway transactions: `test/fixtures/batch-measurement/packets/registrations-1/tr
 `e980e86925fcdabf9185b1084c1629ab7d96464f`, built for a local development network (network magic 42). Each was
 split into its body, witness set and validity by slicing the original bytes, without re-encoding; they are the two
 entries of `valid/answer-transactions`. The outputs of `answer-outputs-unbound` (outputs 0 and 2 of the first
-transaction, output 0 of the second) and of `answer-outputs-bound-witness` (output 1 of the first) are slices of
+transaction, output 0 of the second) and of `answer-outputs-bound-witness` and `answer-outputs-asset-witness` (output 1 of the first) are slices of
 the bodies, and each input names its transaction by the blake2b-256 hash of the body (the first is
 `f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a`). Output 0 is in the map form, output 2 in the
 legacy array form. The manifest lists these under `slices`, and lists under `transaction-ids` every place an id
@@ -144,6 +144,11 @@ summary, and exits 0 only when all of this holds:
 - every alternative of the unions `request`, `answer` and `refusal` has a valid example (the unions are read
   from `seam.cddl`, whatever the order of the members of each rule), every rule named `*-request`, `*-answer` or
   `*-refusal` is an alternative of its union, and every top-level rule has an example.
+- every evidence kind of the `evidence-kind` rule is listed by the profile of a valid session and is the `kind` of
+  an evidence object in the `witness` of a valid answer whose operation admits it (`outputs` for the four
+  version-one kinds, `protocol-parameters` and `network-time` for the two later kinds). The kinds and the admitting
+  answers are read from `seam.cddl`, so a kind added without a profile example and an answer example fails the
+  check and names the kind.
 - `seam.cddl` defines each rule once, without `/=` or `//=` augmentation, so that the coverage check reads every
   alternative of a union where the union is written; an augmentation fails the check. The guard recognises an augmentation written on the
   same line as its rule name; a rule extended with `/=` or `//=` on a following line is not detected, so the
