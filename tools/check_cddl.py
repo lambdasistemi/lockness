@@ -16,7 +16,8 @@ For every example under contracts/seam/v1/examples the check proves:
   manifest says, and the validator's report names the declared fragment;
 * every alternative of the unions `request`, `answer` and `refusal` has a valid
   example, whatever its position, and every `*-request`, `*-answer` and
-  `*-refusal` rule is an alternative of its union;
+  `*-refusal` rule is an alternative of its union; the schema defines each rule
+  once, without `/=` or `//=` augmentation, which the census could not see;
 * every output listed under `slices`, and every output entry that names a
   transaction of the corpus, is a byte-for-byte slice of that transaction's
   `body`; every transaction id listed under `transaction-ids` is the hash of
@@ -590,6 +591,11 @@ def main():
         fail("manifest: no transaction ids: no id is shown to be the hash of a body")
 
     # --- coverage: quantify over the alternatives of the unions ------------
+    # The census reads each union where it is defined, so a rule is defined
+    # once: a type or group augmentation would add alternatives it cannot see.
+    code = "\n".join(line.partition(";")[0] for line in schema_text.splitlines())
+    for m in re.finditer(r"^[ \t]*([A-Za-z_@][A-Za-z0-9_.@$-]*)[ \t]*(//=|/=)", code, re.M):
+        fail(f"seam.cddl augments the rule {m.group(1)} with {m.group(2)}: each rule is defined once, so that the coverage census reads every alternative")
     rules_with_example = {by_path[p]["rule"] for p in accepted}
     members = {}
     for union in UNIONS:
