@@ -1,4 +1,4 @@
-/ Input of inclusion: two transaction ids. /
+/ Input of inclusion: two transaction ids, the first that of a real transaction of the corpus. /
 {
   "operation": "inclusion",
   "tx-ids": [

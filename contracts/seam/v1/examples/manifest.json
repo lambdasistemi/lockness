@@ -22,11 +22,62 @@
       "output": 2
     },
     {
+      "example": "valid/answer-outputs-unbound.cbor",
+      "entry": 2,
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 1,
+      "output": 0
+    },
+    {
       "example": "valid/answer-outputs-bound-witness.cbor",
       "entry": 0,
       "of": "valid/answer-transactions.cbor",
       "transaction": 0,
       "output": 1
+    }
+  ],
+  "transaction-ids": [
+    {
+      "example": "valid/request-transactions.cbor",
+      "at": "/tx-ids/0",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-transactions.cbor",
+      "at": "/tx-ids/1",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 1
+    },
+    {
+      "example": "valid/request-inclusion.cbor",
+      "at": "/tx-ids/0",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-lineage.cbor",
+      "at": "/from/tx-id",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-lineage-frontier.cbor",
+      "at": "/from/tx-id",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-outputs-input.cbor",
+      "at": "/query/1/tx-id",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/answer-mint-record.cbor",
+      "at": "/value/mint-tx",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
     }
   ],
   "examples": [
@@ -154,13 +205,13 @@
       "path": "valid/request-inclusion.cbor",
       "rule": "inclusion-request",
       "expect": "accept",
-      "about": "Input of inclusion: two transaction ids."
+      "about": "Input of inclusion: two transaction ids, the first that of a real transaction of the corpus."
     },
     {
       "path": "valid/request-transactions.cbor",
       "rule": "transactions-request",
       "expect": "accept",
-      "about": "Input of transactions: the id of the real transaction of the corpus."
+      "about": "Input of transactions: the ids of the two real transactions of the corpus."
     },
     {
       "path": "valid/request-lineage.cbor",
@@ -178,7 +229,7 @@
       "path": "valid/answer-outputs-unbound.cbor",
       "rule": "outputs-answer",
       "expect": "accept",
-      "about": "Answer of outputs from an unbound session: no witness. Its outputs are slices of the real transaction of answer-transactions."
+      "about": "Answer of outputs from an unbound session: no witness. Its outputs are slices of the bodies of the two real transactions of answer-transactions."
     },
     {
       "path": "valid/answer-outputs-bound-witness.cbor",
@@ -238,7 +289,7 @@
       "path": "valid/answer-mint-record-null.cbor",
       "rule": "mint-record-answer",
       "expect": "accept",
-      "about": "Answer of mint-record: the asset was never minted in the served chain (null)."
+      "about": "Answer of mint-record: the provider has no mint record for the asset (null)."
     },
     {
       "path": "valid/answer-mint-record.cbor",
@@ -250,7 +301,7 @@
       "path": "valid/answer-history.cbor",
       "rule": "history-answer",
       "expect": "accept",
-      "about": "Answer of history: one complete block with two transactions, the second marked invalid by its block."
+      "about": "Answer of history: one complete block with two real transactions, the second marked invalid by its block."
     },
     {
       "path": "valid/answer-inclusion.cbor",
@@ -262,7 +313,13 @@
       "path": "valid/answer-transactions.cbor",
       "rule": "transactions-answer",
       "expect": "accept",
-      "about": "Answer of transactions: the real transaction of the corpus, a Conway transaction from a development network."
+      "about": "Answer of transactions: two real Conway transactions from a development network, one per requested id in order, each as body, witnesses and validity."
+    },
+    {
+      "path": "valid/answer-transactions-auxiliary.cbor",
+      "rule": "transactions-answer",
+      "expect": "accept",
+      "about": "Answer of transactions: the optional auxiliary component present. Its bytes are a placeholder; the body does not commit to them."
     },
     {
       "path": "valid/answer-lineage.cbor",
@@ -424,7 +481,7 @@
       "changed-at": [
         "/value/0/output"
       ],
-      "error-contains": "[:prim, 2], \\\"\\\"] -- cannot complete (0, 2) array [{\\\"input\\\""
+      "error-contains": "[:prim, 2], \\\"\\\"] -- cannot complete (0, 3) array [{\\\"input\\\""
     },
     {
       "path": "invalid/answer-witness-empty.cbor",
@@ -532,7 +589,7 @@
       "changed-at": [
         "/value/0/transactions"
       ],
-      "error-contains": "[[], [:array, [:member, 1, Infinity, null, [:map, [:member, 1, 1, [:text, \"tx\"]"
+      "error-contains": "[[], [:array, [:member, 1, Infinity, null, [:map, [:member, 1, 1, [:text, \"body\"]"
     },
     {
       "path": "invalid/answer-transactions-with-witness.cbor",
@@ -641,6 +698,42 @@
         "/value/expansion-rate/denominator"
       ],
       "error-contains": "[0, [:range, 1..18446744073709551615, Integer], \"\"]"
+    },
+    {
+      "path": "invalid/answer-transactions-old-framing.cbor",
+      "rule": "transactions-answer",
+      "expect": "reject",
+      "base": "valid/answer-transactions.cbor",
+      "change": "adds a tx field holding the standalone four-element transaction encoding",
+      "reason": "a transaction is its body, witnesses and optional auxiliary data as the block holds them; the standalone encoding is not used and a second validity flag would disagree with valid",
+      "changed-at": [
+        "/value/0/tx"
+      ],
+      "error-contains": "not reached at 0 in array [{\\\"tx\\\" =>"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-ex-units-2-63.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "replaces the memory units of a transaction with 2^63",
+      "reason": "execution units are bounded by the ledger's max_int64",
+      "changed-at": [
+        "/value/max-tx-ex-units/mem"
+      ],
+      "error-contains": "[9223372036854775808, [:range, 0..9223372036854775807, Integer], \"\"]"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-cost-coefficient-2-63.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "replaces the first Plutus V3 cost coefficient with 2^63",
+      "reason": "cost-model coefficients are the ledger's int64",
+      "changed-at": [
+        "/value/cost-models/plutus-v3/0"
+      ],
+      "error-contains": "[9223372036854775808, [:range, -9223372036854775808..9223372036854775807, Integer], "
     }
   ]
 }

@@ -1,5 +1,8 @@
-/ Input of transactions: the id of the real transaction of the corpus. /
+/ Input of transactions: the ids of the two real transactions of the corpus. /
 {
   "operation": "transactions",
-  "tx-ids": [h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a']
+  "tx-ids": [
+    h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a',
+    h'57103b915d35f0ce88d606fd10425c71e2cae8f088a9adc497b93aece06b2325'
+  ]
 }

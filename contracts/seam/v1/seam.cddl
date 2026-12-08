@@ -47,10 +47,18 @@ output-entry = {
   "output": output,
 }
 
-; The transaction exactly as it appears in its block: body, witness set and
-; auxiliary data. `valid` is the block's validity flag for it.
+; A transaction as its block holds it: the body, the witness set and the
+; auxiliary data sit in separate collections of a block, so each is a byte
+; string of its own, exactly as the block has it and never re-encoded. There is
+; no standalone four-element transaction encoding and no second validity flag.
+; The transaction id is the blake2b-256 hash of `body`; an output's bytes are a
+; slice of `body`. `auxiliary` is absent when the transaction has none.
+; `valid` is false exactly when the block lists the transaction among its
+; invalid transactions.
 tx-material-fields = (
-  "tx": bstr,
+  "body": bstr,
+  "witnesses": bstr,
+  ? "auxiliary": bstr,
   "valid": bool,
 )
 
@@ -321,26 +329,38 @@ answer =
 ; The Conway protocol parameters in force, one entry per parameter, none
 ; optional. Names follow the ledger's; sizes follow the ledger's CDDL.
 
+; Bounds follow the Conway ledger's own CDDL, conway.cddl of
+; https://github.com/IntersectMBO/cardano-ledger at revision
+; f649f9751074d2ab3de033fc3912f29c9862c1f5 (eras/conway/impl/cddl/data):
+; coin = uint, int64 = min_int64 .. max_int64, ex_units = [0 .. max_int64,
+; 0 .. max_int64], epoch_interval = uint .size 4, major_protocol_version =
+; 0 .. 12, and an interval is a numerator over a denominator.
+
 coin = uint
 
+int64 = -9223372036854775808..9223372036854775807
+
 ; A rational number. A unit interval holds a numerator not above its
-; denominator; CDDL cannot state that, the consumer's checks do.
+; denominator; CDDL cannot state that, the consumer's checks do. The ledger's
+; nonnegative interval has a positive denominator (1 .. max_word64); the format
+; asks the same of every ratio.
 ratio = {
   "numerator": uint,
   "denominator": 1..18446744073709551615,
 }
 
 ex-units = {
-  "mem": uint,
-  "steps": uint,
+  "mem": 0..9223372036854775807,
+  "steps": 0..9223372036854775807,
 }
 
 ; Cost vectors have a ledger-defined length per language and the ledger
-; accepts longer ones, so the format fixes only that they are integers.
+; accepts longer ones, so the format fixes only that each coefficient is an
+; int64.
 cost-models = {
-  "plutus-v1": [* int],
-  "plutus-v2": [* int],
-  "plutus-v3": [* int],
+  "plutus-v1": [* int64],
+  "plutus-v2": [* int64],
+  "plutus-v3": [* int64],
 }
 
 pool-voting-thresholds = {

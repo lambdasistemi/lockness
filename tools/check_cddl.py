@@ -14,9 +14,13 @@ For every example under contracts/seam/v1/examples the check proves:
   so does the union a decoder would use (`request`, `answer` or `refusal`);
 * an invalid example differs from its named valid example exactly where the
   manifest says, and the validator's report names the declared fragment;
-* every operation and refusal the CDDL defines has a valid example;
-* every output listed under `slices` is a byte-for-byte slice of a transaction
-  that is itself in the corpus, and its input names that transaction.
+* every alternative of the unions `request`, `answer` and `refusal` has a valid
+  example, whatever its position, and every `*-request`, `*-answer` and
+  `*-refusal` rule is an alternative of its union;
+* every output listed under `slices`, and every output entry that names a
+  transaction of the corpus, is a byte-for-byte slice of that transaction's
+  `body`; every transaction id listed under `transaction-ids` is the hash of
+  the `body` it names.
 
 `--write` regenerates every `.cbor` from its `.diag` (the rendering is the
 source). `--root DIR` checks another copy of contracts/seam/v1.
@@ -194,14 +198,32 @@ def children(b, o):
     return out
 
 
-def transaction_outputs(tx):
-    """(blake2b-256 of the body, [(start, end) of every output]) of a transaction."""
-    body_start, body_end = children(tx, 0)[0]
-    kids = children(tx, body_start)
+def body_outputs(body):
+    """(blake2b-256 of the body, [(start, end) of every output in it])."""
+    kids = children(body, 0)
     for (ks, ke), (vs, ve) in zip(kids[0::2], kids[1::2]):
-        if cbor2.loads(tx[ks:ke]) == 1:
-            return hashlib.blake2b(tx[body_start:body_end], digest_size=32).digest(), children(tx, vs)
+        if cbor2.loads(body[ks:ke]) == 1:
+            return hashlib.blake2b(body, digest_size=32).digest(), children(body, vs)
     raise ValueError("the transaction body has no outputs (key 1)")
+
+
+def walk(value, path=()):
+    """Every (path, node) of a decoded value, the value itself first."""
+    yield path, value
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from walk(v, path + (k,))
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from walk(v, path + (i,))
+
+
+def at(value, pointer_text):
+    """The node a JSON pointer names."""
+    for part in pointer_text.split("/")[1:]:
+        part = part.replace("~1", "/").replace("~0", "~")
+        value = value[int(part)] if isinstance(value, list) else value[part]
+    return value
 
 
 # ---------------------------------------------------------------------------
@@ -309,17 +331,25 @@ class Validator:
 ENTRY_KEYS_VALID = {"path", "rule", "expect", "about"}
 ENTRY_KEYS_INVALID = {"path", "rule", "expect", "base", "change", "reason", "changed-at", "error-contains"}
 SLICE_KEYS = {"example", "entry", "of", "transaction", "output"}
-MANIFEST_KEYS = {"version", "top-level-rules", "slices", "examples"}
+ID_KEYS = {"example", "at", "of", "transaction"}
+MANIFEST_KEYS = {"version", "top-level-rules", "slices", "transaction-ids", "examples"}
+UNIONS = ("request", "answer", "refusal")
 RULE = re.compile(r"[a-z][a-z0-9-]*$")
 
 
-def defined(schema_text):
-    """What the CDDL defines: (request ops, answer ops, refusal tags)."""
-    found = re.findall(r'^([a-z0-9-]+) = \{\s*"(operation|refusal)": "([^"]+)"', schema_text, re.M)
-    requests = {v for rule, key, v in found if key == "operation" and (rule == "acquisition" or rule.endswith("-request"))}
-    answers = {v for rule, key, v in found if key == "operation" and rule.endswith("-answer")}
-    refusals = {v for rule, key, v in found if key == "refusal" and rule.endswith("-refusal")}
-    return requests, answers, refusals
+def union_members(schema_text, union):
+    """The alternatives of a union rule, in the order written."""
+    m = re.search(rf"^{union} =[ \t]*\n?((?:(?!\n[ \t]*\n).)*)", schema_text, re.M | re.S)
+    if not m:
+        return []
+    body = "\n".join(line.partition(";")[0] for line in m.group(1).splitlines())
+    return [name.strip() for name in body.split("/") if name.strip()]
+
+
+def named_as_member(schema_text, union):
+    """Rules whose name says they belong to the union."""
+    suffix = {"request": r"(?:[a-z0-9-]+-request|acquisition)", "answer": r"[a-z0-9-]+-answer", "refusal": r"[a-z0-9-]+-refusal"}[union]
+    return re.findall(rf"^({suffix}) =", schema_text, re.M)
 
 
 def main():
@@ -356,6 +386,7 @@ def main():
     entries = manifest.get("examples", [])
     top_level = manifest.get("top-level-rules", [])
     slices = manifest.get("slices", [])
+    id_refs = manifest.get("transaction-ids", [])
     if set(manifest) != MANIFEST_KEYS or manifest.get("version") != 1:
         fail(f"manifest: keys must be exactly {sorted(MANIFEST_KEYS)} and version 1")
     by_path = {}
@@ -490,7 +521,27 @@ def main():
         counts["reject"] += 1
         print(f"ok    {label} rejected, changes {' '.join(e['changed-at'])} of {e['base']}")
 
-    # --- outputs are slices of real transactions ---------------------------
+    # --- transactions of the corpus: ids and outputs ------------------------
+    bodies = {}   # blake2b-256 of a body -> (body, output spans)
+    for p in sorted(accepted):
+        for _path, node in walk(decoded[p][1]):
+            if isinstance(node, dict) and isinstance(node.get("body"), bytes):
+                try:
+                    txid, spans = body_outputs(node["body"])
+                except Exception as err:
+                    fail(f"{p}: a transaction body that does not read as a body: {err!r}")
+                    continue
+                bodies[txid] = (node["body"], spans)
+    named = 0
+    for p in sorted(accepted):
+        for path, node in walk(decoded[p][1]):
+            if isinstance(node, dict) and set(node) == {"input", "output"}:
+                txid, index = node["input"].get("tx-id"), node["input"].get("index")
+                if txid in bodies:
+                    body, spans = bodies[txid]
+                    named += 1
+                    if index >= len(spans) or node["output"] != body[spans[index][0]:spans[index][1]]:
+                        fail(f"{p}: output entry at {pointer(path)} names transaction {txid.hex()[:16]}... output {index} but is not that slice of its body")
     for sl in slices:
         if set(sl) != SLICE_KEYS:
             fail(f"manifest: a slice names exactly {sorted(SLICE_KEYS)}: {sl}")
@@ -501,53 +552,68 @@ def main():
             continue
         try:
             entry = decoded[ep][1]["value"][sl["entry"]]
-            material = decoded[tp][1]["value"][sl["transaction"]]
-            tx = material["tx"]
-            txid, spans = transaction_outputs(tx)
+            body = decoded[tp][1]["value"][sl["transaction"]]["body"]
+            txid, spans = body_outputs(body)
             start, end = spans[sl["output"]]
-            ok_bytes = entry["output"] == tx[start:end]
+            ok_bytes = entry["output"] == body[start:end]
             ok_input = entry["input"] == {"tx-id": txid, "index": sl["output"]}
         except Exception as err:
             fail(f"slice {ep}[{sl['entry']}] of {tp}[{sl['transaction']}]: unreadable: {err!r}")
             continue
         if not ok_bytes:
-            fail(f"slice {ep}[{sl['entry']}]: the output is not bytes {start}..{end} (output {sl['output']}) of the transaction in {tp}[{sl['transaction']}]")
+            fail(f"slice {ep}[{sl['entry']}]: the output is not bytes {start}..{end} (output {sl['output']}) of the body of {tp}[{sl['transaction']}]")
         elif not ok_input:
             fail(f"slice {ep}[{sl['entry']}]: its input is not (blake2b-256 of the transaction body {txid.hex()}, {sl['output']})")
         else:
-            print(f"ok    slice {ep}[{sl['entry']}] = bytes {start}..{end} of {tp}[{sl['transaction']}] output {sl['output']}, input id {txid.hex()[:16]}...")
+            print(f"ok    slice {ep}[{sl['entry']}] = bytes {start}..{end} of the body of {tp}[{sl['transaction']}], output {sl['output']}, input id {txid.hex()[:16]}...")
     if not slices:
         fail("manifest: no slices: no output is shown to be a slice of a transaction")
+    for ref in id_refs:
+        if set(ref) != ID_KEYS:
+            fail(f"manifest: a transaction id reference names exactly {sorted(ID_KEYS)}: {ref}")
+            continue
+        ep, tp = ref["example"], ref["of"]
+        if ep not in accepted or tp not in accepted:
+            fail(f"transaction id {ep}{ref['at']}: {ep} and {tp} must be accepted examples")
+            continue
+        try:
+            found = at(decoded[ep][1], ref["at"])
+            txid, _spans = body_outputs(decoded[tp][1]["value"][ref["transaction"]]["body"])
+        except Exception as err:
+            fail(f"transaction id {ep}{ref['at']}: unreadable: {err!r}")
+            continue
+        if found != txid:
+            fail(f"transaction id {ep}{ref['at']} is {found.hex() if isinstance(found, bytes) else found!r}, not the blake2b-256 of the body of {tp}[{ref['transaction']}] ({txid.hex()})")
+        else:
+            print(f"ok    id {ep}{ref['at']} = blake2b-256 of the body of {tp}[{ref['transaction']}]")
+    if not id_refs:
+        fail("manifest: no transaction ids: no id is shown to be the hash of a body")
 
-    # --- coverage: quantify over what the CDDL defines ---------------------
-    req_ops, ans_ops, refusal_tags = defined(schema_text)
-    if not (req_ops and ans_ops and refusal_tags):
-        fail("coverage: no operation or refusal found in seam.cddl (the extraction is blind)")
-    served = {"request": set(), "answer": set(), "refusal": set()}
-    for p in accepted:
-        value = decoded[p][1]
-        kind = union_of(by_path[p]["rule"])
-        if kind and isinstance(value, dict):
-            key = "refusal" if kind == "refusal" else "operation"
-            if isinstance(value.get(key), str):
-                served[kind].add(value[key])
-    for op in sorted(req_ops - served["request"]):
-        fail(f"coverage: no accepted request example for operation {op}")
-    for op in sorted(ans_ops - served["answer"]):
-        fail(f"coverage: no accepted answer example for operation {op}")
-    for tag in sorted(refusal_tags - served["refusal"]):
-        fail(f"coverage: no accepted refusal example for {tag}")
+    # --- coverage: quantify over the alternatives of the unions ------------
+    rules_with_example = {by_path[p]["rule"] for p in accepted}
+    members = {}
+    for union in UNIONS:
+        members[union] = union_members(schema_text, union)
+        if not members[union]:
+            fail(f"coverage: no alternative found for the union {union} in seam.cddl (the extraction is blind)")
+        for rule in named_as_member(schema_text, union):
+            if rule not in members[union]:
+                fail(f"coverage: rule {rule} is named as a {union} but is not an alternative of the union {union}")
+        for rule in members[union]:
+            if rule not in rules_with_example:
+                fail(f"coverage: no accepted example for the {union} alternative {rule}")
     if not top_level:
         fail("manifest: top-level-rules is empty")
-    covered = {by_path[p]["rule"] for p in accepted} | {union_of(by_path[p]["rule"]) for p in accepted}
+    covered = rules_with_example | {union_of(r) for r in rules_with_example}
     for rule in top_level:
         if rule not in covered:
             fail(f"coverage: no accepted example for the top-level rule {rule}")
 
     shutil.rmtree(validator.tmp, ignore_errors=True)
     print(
-        f"{counts['accept']} valid accepted, {counts['reject']} invalid rejected, {len(slices)} output slices proved; "
-        f"{len(req_ops)} request operations, {len(ans_ops)} answer operations and {len(refusal_tags)} refusals covered; "
+        f"{counts['accept']} valid accepted, {counts['reject']} invalid rejected, {len(slices)} output slices and "
+        f"{len(id_refs)} transaction ids proved, {named} output entries checked against their transactions; "
+        f"{len(members['request'])} request, {len(members['answer'])} answer and {len(members['refusal'])} refusal alternatives covered; "
         f"{len(failures)} failure(s)"
     )
     return 1 if failures else 0

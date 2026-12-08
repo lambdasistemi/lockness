@@ -32,8 +32,14 @@ A later format version is added beside this directory (`v2/`), never in place.
 - Network is the network magic. A block hash and a transaction id are 32 bytes; a policy id and a script hash
   are 28 bytes; an asset name is at most 32 bytes.
 - An output is a byte string: its bytes exactly as they appear inside the CBOR of the transaction that created
-  it, whichever provider serves it. A transaction is a byte string too: the transaction exactly as it appears in
-  its block. Neither is ever re-encoded.
+  it, whichever provider serves it. A transaction is a map of byte strings, one per component as its block holds
+  it: `body`, `witnesses` and, when there is one, `auxiliary`, with `valid` (false exactly when the block lists the
+  transaction among its invalid transactions). The standalone four-element transaction encoding is not used, so
+  there is one validity flag. The transaction id is the blake2b-256 hash of `body`; an output's bytes are a slice
+  of `body`. Nothing is ever re-encoded.
+- Protocol parameters are a map with every Conway parameter, each integer bounded as the ledger's own CDDL bounds
+  it (execution units and cost coefficients are 64-bit signed integers); the source and revision are cited in
+  `seam.cddl`.
 - An answer names its session (`session-id`). A `witness` is a non-empty array of evidence and is absent when an
   answer carries none. Only `outputs`, `protocol-parameters` and `network-time` answers admit the key.
 - The examples are encoded deterministically (shortest integers, definite lengths, map keys in canonical order)
@@ -41,22 +47,22 @@ A later format version is added beside this directory (`v2/`), never in place.
 
 ## Operations and their objects
 
-| Operation | Input rule | Answer rule | Witness | Examples |
-| --- | --- | --- | --- | --- |
-| acquire | `acquisition` | `session` | no | `acquire-latest`, `acquire-point`; `session-layer-zero`, `session-layer-zero-walks-lineage`, `session-bound` |
-| `outputs` | `outputs-request` | `outputs-answer` | the four version-one kinds | `request-outputs-*` (address, asset, policy, input, reference-script, any-of, nested); `answer-outputs-unbound`, `answer-outputs-bound-witness`, `answer-outputs-empty` |
-| `protocol-parameters` | `protocol-parameters-request` | `protocol-parameters-answer` | `protocol-parameters` kind (later versions) | `answer-protocol-parameters`, `answer-protocol-parameters-witness` |
-| `tip` | `tip-request` | `tip-answer` | never | `answer-tip` |
-| `network-time` | `network-time-request` | `network-time-answer` | `era-history` kind (later versions) | `answer-network-time`, `answer-network-time-witness` |
-| `served-network` | `served-network-request` | `served-network-answer` | no | `answer-served-network` |
-| `script-registered` | `script-registered-request` | `script-registered-answer` | no | `answer-script-registered` |
-| `mint-record` | `mint-record-request` | `mint-record-answer` | no | `answer-mint-record`, `answer-mint-record-null` |
-| `history` | `history-request` | `history-answer` | no | `request-history`, `request-history-unbounded`, `answer-history` |
-| `inclusion` | `inclusion-request` | `inclusion-answer` | no | `request-inclusion`, `answer-inclusion` (one result included, one not found) |
-| `transactions` | `transactions-request` | `transactions-answer` | no | `request-transactions`, `answer-transactions` |
-| `lineage` | `lineage-request` | `lineage-answer` | no | `request-lineage`, `request-lineage-frontier`, `answer-lineage`, `answer-lineage-empty` |
+| Operation | Input rule | Answer rule | Witness | Valid examples | Rejected examples |
+| --- | --- | --- | --- | --- | --- |
+| acquire | `acquisition` | `session` | no | `acquire-latest`, `acquire-point`; `session-layer-zero`, `session-layer-zero-walks-lineage`, `session-bound` | `session-layer-zero-with-evidence`, `session-block-hash-31-bytes`, `session-unknown-binding-tag`, `session-unknown-evidence-kind`, `session-unknown-key`, `session-missing-walks-lineage` |
+| `outputs` | `outputs-request` | `outputs-answer` | the four version-one kinds | `request-outputs-*` (address, asset, policy, input, reference-script, any-of, nested); `answer-outputs-unbound`, `answer-outputs-bound-witness`, `answer-outputs-empty` | `request-any-of-empty`, `request-input-tx-id-31-bytes`, `answer-output-decoded`, `answer-witness-empty` |
+| `protocol-parameters` | `protocol-parameters-request` | `protocol-parameters-answer` | `protocol-parameters` kind (later versions) | `answer-protocol-parameters`, `answer-protocol-parameters-witness` | `answer-protocol-parameters-as-bytes`, `answer-protocol-parameters-missing-field`, `answer-protocol-parameters-zero-denominator`, `answer-protocol-parameters-ex-units-2-63`, `answer-protocol-parameters-cost-coefficient-2-63` |
+| `tip` | `tip-request` | `tip-answer` | never | `answer-tip` | `answer-tip-with-witness` |
+| `network-time` | `network-time-request` | `network-time-answer` | `era-history` kind (later versions) | `answer-network-time`, `answer-network-time-witness` | `answer-network-time-wrong-witness-kind` |
+| `served-network` | `served-network-request` | `served-network-answer` | no | `answer-served-network` | `answer-served-network-with-witness`, `answer-missing-session-id` |
+| `script-registered` | `script-registered-request` | `script-registered-answer` | no | `answer-script-registered` | |
+| `mint-record` | `mint-record-request` | `mint-record-answer` | no | `answer-mint-record`, `answer-mint-record-null` (the provider has no mint record) | `answer-mint-record-negative-supply`, `request-asset-name-33-bytes`, `request-unknown-operation` |
+| `history` | `history-request` | `history-answer` | no | `request-history`, `request-history-unbounded`, `answer-history` | `answer-history-with-witness`, `answer-history-empty-block` |
+| `inclusion` | `inclusion-request` | `inclusion-answer` | no | `request-inclusion`, `answer-inclusion` (one result included, one not found) | `request-inclusion-no-ids` |
+| `transactions` | `transactions-request` | `transactions-answer` | no | `request-transactions`, `answer-transactions`, `answer-transactions-auxiliary` | `answer-transactions-with-witness`, `answer-transactions-old-framing` |
+| `lineage` | `lineage-request` | `lineage-answer` | no | `request-lineage`, `request-lineage-frontier`, `answer-lineage`, `answer-lineage-empty` | `answer-lineage-with-witness` |
 
-Every input is a map holding `operation` and the operation's fields, so a request is self-describing. The rules
+Every operation has a valid input named `request-OPERATION` (`request-outputs-*` for the outputs queries). Every input is a map holding `operation` and the operation's fields, so a request is self-describing. The rules
 a decoder starts from are the unions `request` (every input, acquisition included), `answer`, and `refusal`, and
 the rule `session`.
 
@@ -66,7 +72,8 @@ evidence kind; that is part of the CDDL.
 
 ### Refusals
 
-A refusal is a map with a `refusal` tag. It answers a request instead of an answer.
+A refusal is a map with a `refusal` tag. It answers a request instead of an answer. The rejected examples are
+`refusal-evidence-failure`, `refusal-no-root` and `refusal-not-covered-unknown-operation`.
 
 | Refusal | Fields | Example |
 | --- | --- | --- |
@@ -76,8 +83,7 @@ A refusal is a map with a `refusal` tag. It answers a request instead of an answ
 | `not-covered` | `operation` | `refusal-not-covered` |
 | `unavailable` | `reason` | `refusal-unavailable` |
 
-`no-root` and `evidence-failure` are outcomes a terminal computes; no refusal carries them (`refusal-no-root` and
-`refusal-evidence-failure` are rejected).
+`no-root` and `evidence-failure` are outcomes a terminal computes; no refusal carries them.
 
 ### What the CDDL does not say
 
@@ -101,14 +107,20 @@ Each example has two renderings of one object: `NAME.cbor` is the binary and `NA
 notation, which is the source: regenerate the binaries after editing a rendering with
 `./tools/check-cddl.sh --write`. The check proves the two agree byte for byte.
 
-The byte strings of the examples are placeholders, except the transaction and its outputs. The transaction in
-`valid/answer-transactions` is a real Conway transaction: `test/fixtures/batch-measurement/packets/registrations-1/transaction.cbor`
-of `lambdasistemi/singular` at commit `e980e86925fcdabf9185b1084c1629ab7d96464f`, built for a
-local development network (network magic 42). The outputs of `answer-outputs-unbound` (entries 0 and 1, outputs 0
-and 2 of the transaction) and of `answer-outputs-bound-witness` (output 1) are slices of its bytes, and each input
-names the transaction by the blake2b-256 hash of its body (`f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a`).
-Output 0 is in the map form, output 2 in the legacy array form. The other examples are illustrations: the
-relations between their parts (a chain point, a mint, a history block) are not those of any chain.
+The byte strings of the examples are placeholders, except the two transactions and their outputs. They are real
+Conway transactions: `test/fixtures/batch-measurement/packets/registrations-1/transaction.cbor` and
+`test/fixtures/batch-measurement/packets/terminations-1/transaction.cbor` of `lambdasistemi/singular` at commit
+`e980e86925fcdabf9185b1084c1629ab7d96464f`, built for a local development network (network magic 42). Each was
+split into its body, witness set and validity by slicing the original bytes, without re-encoding; they are the two
+entries of `valid/answer-transactions`. The outputs of `answer-outputs-unbound` (outputs 0 and 2 of the first
+transaction, output 0 of the second) and of `answer-outputs-bound-witness` (output 1 of the first) are slices of
+the bodies, and each input names its transaction by the blake2b-256 hash of the body (the first is
+`f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a`). Output 0 is in the map form, output 2 in the
+legacy array form. The manifest lists these under `slices`, and lists under `transaction-ids` every place an id
+names one of the transactions (`request-transactions`, `request-inclusion`, `request-lineage`, the mint record, a
+queried input). The other examples are illustrations: the relations between their parts (a chain point, a mint,
+a history block) are not those of any chain, except that an output entry naming one of the two transactions always
+carries the real slice. The `auxiliary` bytes of `answer-transactions-auxiliary` are a placeholder.
 
 ## Running the check
 
@@ -126,8 +138,12 @@ summary, and exits 0 only when all of this holds:
   union a decoder would use (`request`, `answer` or `refusal`), with the same verdict through both;
 - every invalid example differs from its valid base exactly at the declared `changed-at`, the base is itself a
   valid example, and the validator's report contains the declared fragment;
-- every slice is bytes of the transaction it names, and its input is that transaction's id and output index;
-- every operation and refusal the CDDL defines has a valid example, and every top-level rule has one.
+- every slice is bytes of the `body` it names and its input is that body's hash and output index; every output
+  entry in any example that names one of the corpus transactions carries that slice; every listed transaction id
+  is the hash of the body it names;
+- every alternative of the unions `request`, `answer` and `refusal` has a valid example (the unions are read
+  from `seam.cddl`, whatever the order of the members of each rule), every rule named `*-request`, `*-answer` or
+  `*-refusal` is an alternative of its union, and every top-level rule has an example.
 
 The validator is the Ruby reference tool `cddl` 0.12.9 with its `base64` dependency from the same nixpkgs
 revision. `pycddl` is not used: at this revision it crashes or panics on the recursive output query.

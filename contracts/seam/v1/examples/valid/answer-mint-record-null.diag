@@ -1,2 +1,2 @@
-/ Answer of mint-record: the asset was never minted in the served chain (null). /
+/ Answer of mint-record: the provider has no mint record for the asset (null). /
 {"operation": "mint-record", "session-id": "s-0001", "value": null}
