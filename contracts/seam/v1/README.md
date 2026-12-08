@@ -145,7 +145,9 @@ summary, and exits 0 only when all of this holds:
   from `seam.cddl`, whatever the order of the members of each rule), every rule named `*-request`, `*-answer` or
   `*-refusal` is an alternative of its union, and every top-level rule has an example.
 - `seam.cddl` defines each rule once, without `/=` or `//=` augmentation, so that the coverage check reads every
-  alternative of a union where the union is written; an augmentation fails the check.
+  alternative of a union where the union is written; an augmentation fails the check. The guard recognises an augmentation written on the
+  same line as its rule name; a rule extended with `/=` or `//=` on a following line is not detected, so the
+  coverage check of that union can then miss an alternative.
 
 The validator is the Ruby reference tool `cddl` 0.12.9 with its `base64` dependency from the same nixpkgs
 revision. `pycddl` is not used: at this revision it crashes or panics on the recursive output query.
