@@ -16,7 +16,7 @@ names and map keys.
 | address | byte string, the ledger's address bytes |
 | chain point | map: `slot` (unsigned), `block-hash` |
 | transaction input | map: `tx-id`, `index` (unsigned) |
-| output | byte string, the output exactly as the ledger encodes it; never re-encoded |
+| output | byte string: the output's bytes exactly as they appear inside the CBOR of the transaction that created it, whichever provider serves it; never re-encoded |
 | output entry | map: `input` (transaction input), `output` |
 | transaction material | map: `tx` (byte string, the transaction exactly as it appears in its block: body, witness set, auxiliary data), `valid` (the block's validity flag) |
 
@@ -24,8 +24,10 @@ names and map keys.
 
 - `binding`: `["bound", chain point]` or `["unbound"]`.
 - `capability-profile`: map `version` (the integer 1), `binds-points` (boolean), `evidence` (array of evidence
-  kinds). A profile that does not bind points serves no evidence kind: `binds-points` false requires an empty
-  `evidence`. This is the layer-zero profile.
+  kinds), `walks-lineage` (boolean: whether a `lineage` answer may go beyond the first link, so a consumer knows
+  before reading whether one round trip can serve a whole lineage). A profile that does not bind points serves no
+  evidence kind: `binds-points` false requires an empty `evidence`. That, with either `walks-lineage`, is the
+  layer-zero profile.
 - `acquisition` (the input of acquire): map `network`, `at`: `["latest"]` or `["point", chain point]`.
 - `session` (the answer of acquire): map `session-id` (text), `network`, `binding`, `profile`.
 
@@ -49,7 +51,7 @@ it (the verdict model), so the format does not forbid it.
 | Operation | Input | Answer value | Witness allowed |
 | --- | --- | --- | --- |
 | `outputs` | `output-query` | array of output entries | yes: the four version-one kinds |
-| `protocol-parameters` | none | byte string, the ledger's encoding of the parameters | yes: `protocol-parameters` kind (later versions) |
+| `protocol-parameters` | none | map of the protocol parameters in force, every field defined by the CDDL (no ledger bytes) | yes: `protocol-parameters` kind (later versions) |
 | `tip` | none | map `slot`, `block-hash`, `height`, `block-time` (seconds) | never |
 | `network-time` | none | map `system-start` (milliseconds since the Unix epoch), `eras` (non-empty array of era summaries) | yes: `era-history` kind (later versions) |
 | `served-network` | none | network | no |
@@ -57,6 +59,8 @@ it (the verdict model), so the format does not forbid it.
 | `mint-record` | asset | `null` or map `mint-tx` (transaction id), `spent` (array of transaction inputs), `supply` (integer) | no |
 | `history` | map `asset`, optional `from-height`, optional `through-height` | array of history blocks | no |
 | `inclusion` | non-empty array of transaction ids | array, one per id in order: `["included", chain point, confirmations]` or `["not-found"]` | no |
+| `transactions` | non-empty array of transaction ids | array, one per id in order, of transaction material | no |
+| `lineage` | map `from` (transaction input of an output), `frontier` (array of transaction ids) | array of transaction material, walking back from the transaction that created `from` toward its mint; the provider may stop anywhere: at a frontier id, at a mint, or after the first link; never a completeness claim | no |
 
 - `output-query`: `["address", address]`, `["asset", asset]`, `["policy", policy id]`, `["input", transaction
   input]`, `["reference-script", script hash]`, `["any-of", non-empty array of queries]`, `["all-of", non-empty
@@ -70,7 +74,17 @@ it (the verdict model), so the format does not forbid it.
 
 Every input object is a map `operation` plus the operation's input fields, so a request is self-describing too.
 
-## Pending
+## Refusals
 
-The provider refusals and any operations version one adds beyond this table (transactions by id, lineage) are
-decided before their rules are written.
+A provider refusal is one map: `refusal` (text tag) and its fields. It answers a request instead of an answer.
+
+| Refusal | Fields | When |
+| --- | --- | --- |
+| `unavailable-point` | `network`, `point` | acquisition at a named point the provider does not serve; any read on a bound session that expired, was released or was abandoned (it echoes the session's point) |
+| `session-ended` | `session-id` | the same for an unbound session, which has no point to echo |
+| `wrong-network` | `asked`, `served` | acquisition on a network the provider does not serve |
+| `not-covered` | `operation` | any operation whose answer the provider's declared coverage does not include: a query by asset or policy without an asset index, a transaction outside its archive, a height range outside its retained history |
+| `unavailable` | `reason` (text) | the provider cannot answer now; availability, never evidence |
+
+An empty result inside coverage is an answer, never a refusal; a provider never answers `[]` for a query it
+cannot cover. `no-root` and `evidence-failure` are outcomes the terminal computes; no refusal object carries them.
