@@ -163,4 +163,19 @@ stage lake env bash checks/two-tree-mutations.sh
 usage_failure 'unknown two-tree scenario' two-tree unknown
 usage_failure 'two-tree <address-member|asset-member|substituted-tree-root|wrong-point|one-tree-root|unhashed-leaf>' two-tree
 echo "TWO-TREE-GATE passed journeys=6 membership=both-trees-over-combined-root leaf=hashed-output combination=binds-both-roots mutations=combination-check-removed,unhashed-leaf,wrong-tree-root"
-echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"
+stage lake env lean Lockness/Tests/Lineage.lean
+stage lake exe lockness-sim lineage complete
+stage lake exe lockness-sim lineage invalid-flag
+stage lake exe lockness-sim lineage two-carrying-inputs
+stage lake exe lockness-sim lineage exhausted-fuel
+stage lake env lean Lockness/Counterexamples/LineageRefutation.lean
+stage lake exe lockness-sim lineage substituted-body
+stage lake exe lockness-sim lineage stop-on-claim
+stage lake exe lockness-sim lineage collateral-return
+stage lake exe lockness-sim lineage flag-disagrees
+stage lake exe lockness-sim lineage index-out-of-range
+usage_failure 'unknown lineage scenario' lineage unknown
+usage_failure 'lineage <complete|substituted-body|stop-on-claim|invalid-flag|two-carrying-inputs|exhausted-fuel|collateral-return|flag-disagrees|index-out-of-range>' lineage
+stage lake env bash checks/lineage-mutations.sh
+echo "LINEAGE-GATE passed journeys=9 completeness=accepted-walk-from-live-output-lists-exactly-the-transactions-whose-effective-outputs-carry-the-token-valid-or-collateral-return-ending-at-the-mint ids=no-duplicates links=body-hash-flag-agreement-carrying-and-fuel branch=index-selects-ordinary-or-collateral-return mutations=body-hash-check-removed,stop-on-claim,carrying-check-removed,partial-fuel-accepted,flag-agreement-removed,branch-ignored survivors=several-carrying-inputs-refusal-removed"
+echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only lineage=walk-complete-from-live-output-to-mint verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"

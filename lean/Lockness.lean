@@ -63,3 +63,9 @@ import Lockness.Counterexamples.TwoTreeFixtures
 import Lockness.Counterexamples.TwoTreeRefutation
 import Lockness.Tests.TwoTree
 import Lockness.Sim.TwoTree
+import Lockness.Lineage
+import Lockness.LineageProofs
+import Lockness.Counterexamples.LineageFixtures
+import Lockness.Counterexamples.LineageRefutation
+import Lockness.Tests.Lineage
+import Lockness.Sim.Lineage
