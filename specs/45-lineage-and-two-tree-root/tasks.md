@@ -10,8 +10,8 @@
 
 ## Lineage completeness
 
-- [ ] lineage-types: references, bodies, served transactions, archive, honest premises.
-- [ ] lineage-walk: walkLineage with every link check and refusals.
-- [ ] lineage-completeness: prove LineageCompleteness.
-- [ ] lineage-counterexamples: unchecked body hash and stop on a provider's statement.
-- [ ] lineage-controls: mutation script and journeys wired into the model gate.
+- [x] lineage-types: references, bodies, served transactions, archive, honest premises.
+- [x] lineage-walk: walkLineage with every link check and refusals.
+- [x] lineage-completeness: prove LineageCompleteness.
+- [x] lineage-counterexamples: unchecked body hash and stop on a provider's statement.
+- [x] lineage-controls: mutation script and journeys wired into the model gate.
