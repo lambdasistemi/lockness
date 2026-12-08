@@ -1,0 +1,13 @@
+/ Answer of inclusion: one result per requested id, in order; one included, one not found. /
+{
+  "operation": "inclusion",
+  "session-id": "s-0001",
+  "value": [
+    [
+      "included",
+      {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'},
+      12
+    ],
+    ["not-found"]
+  ]
+}

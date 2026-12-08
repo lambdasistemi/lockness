@@ -1,0 +1,20 @@
+/ Input of outputs: a union holding an intersection, queries nested two deep. /
+{
+  "operation": "outputs",
+  "query": [
+    "any-of",
+    [
+      ["policy", h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0'],
+      [
+        "all-of",
+        [
+          ["address", h'61abababababababababababababababababababababababababababab'],
+          [
+            "asset",
+            {"policy": h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0', "name": h'434845434b504f494e54'}
+          ]
+        ]
+      ]
+    ]
+  ]
+}

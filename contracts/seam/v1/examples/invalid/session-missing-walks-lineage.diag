@@ -1,0 +1,11 @@
+/ INVALID. Changes the valid example session-layer-zero: removes walks-lineage from the capability profile /
+{
+  "session-id": "s-0001",
+  "network": 42,
+  "binding": ["unbound"],
+  "profile": {
+    "version": 1,
+    "binds-points": false,
+    "evidence": []
+  }
+}

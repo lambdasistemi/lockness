@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example answer-served-network: removes the session-id of a served-network answer /
+{"operation": "served-network", "value": 42}

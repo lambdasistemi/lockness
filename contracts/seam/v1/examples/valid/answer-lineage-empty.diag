@@ -1,0 +1,6 @@
+/ Answer of lineage: nothing to add, the creating transaction is already in the consumer's frontier. /
+{
+  "operation": "lineage",
+  "session-id": "s-0001",
+  "value": []
+}

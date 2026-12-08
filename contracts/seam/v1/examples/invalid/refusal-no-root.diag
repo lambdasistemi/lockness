@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example refusal-session-ended: replaces the refusal tag with no-root /
+{"refusal": "no-root", "session-id": "s-0001"}

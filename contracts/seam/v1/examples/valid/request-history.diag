@@ -1,0 +1,7 @@
+/ Input of history: an asset and a height range. /
+{
+  "operation": "history",
+  "asset": {"policy": h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0', "name": h'434845434b504f494e54'},
+  "from-height": 100,
+  "through-height": 200
+}

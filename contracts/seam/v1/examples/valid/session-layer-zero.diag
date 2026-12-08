@@ -1,0 +1,12 @@
+/ Session of a layer-zero provider: unbound, binds-points false, no evidence kind, no lineage walk. /
+{
+  "session-id": "s-0001",
+  "network": 42,
+  "binding": ["unbound"],
+  "profile": {
+    "version": 1,
+    "binds-points": false,
+    "evidence": [],
+    "walks-lineage": false
+  }
+}

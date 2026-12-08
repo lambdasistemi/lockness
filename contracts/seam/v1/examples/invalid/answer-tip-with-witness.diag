@@ -1,0 +1,18 @@
+/ INVALID. Changes the valid example answer-tip: adds a witness to a tip answer /
+{
+  "operation": "tip",
+  "session-id": "s-0001",
+  "value": {
+    "slot": 123456,
+    "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1',
+    "height": 98765,
+    "block-time": 1700000000
+  },
+  "witness": [
+    {
+      "kind": "address-membership",
+      "partner-root": h'f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0',
+      "proof": h'9fd8799f00ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff'
+    }
+  ]
+}

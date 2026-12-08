@@ -1,0 +1,5 @@
+/ Input of outputs: the outputs at an address. /
+{
+  "operation": "outputs",
+  "query": ["address", h'61abababababababababababababababababababababababababababab']
+}

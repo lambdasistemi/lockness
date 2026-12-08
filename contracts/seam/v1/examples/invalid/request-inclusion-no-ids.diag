@@ -1,0 +1,5 @@
+/ INVALID. Changes the valid example request-inclusion: replaces the transaction ids with an empty array /
+{
+  "operation": "inclusion",
+  "tx-ids": []
+}

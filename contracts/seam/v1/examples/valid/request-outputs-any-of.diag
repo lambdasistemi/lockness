@@ -1,0 +1,11 @@
+/ Input of outputs: the union of two queries. /
+{
+  "operation": "outputs",
+  "query": [
+    "any-of",
+    [
+      ["address", h'61abababababababababababababababababababababababababababab'],
+      ["address", h'71cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd']
+    ]
+  ]
+}

@@ -1,0 +1,739 @@
+{
+  "version": 1,
+  "top-level-rules": [
+    "request",
+    "session",
+    "answer",
+    "refusal"
+  ],
+  "slices": [
+    {
+      "example": "valid/answer-outputs-unbound.cbor",
+      "entry": 0,
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0,
+      "output": 0
+    },
+    {
+      "example": "valid/answer-outputs-unbound.cbor",
+      "entry": 1,
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0,
+      "output": 2
+    },
+    {
+      "example": "valid/answer-outputs-unbound.cbor",
+      "entry": 2,
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 1,
+      "output": 0
+    },
+    {
+      "example": "valid/answer-outputs-bound-witness.cbor",
+      "entry": 0,
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0,
+      "output": 1
+    }
+  ],
+  "transaction-ids": [
+    {
+      "example": "valid/request-transactions.cbor",
+      "at": "/tx-ids/0",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-transactions.cbor",
+      "at": "/tx-ids/1",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 1
+    },
+    {
+      "example": "valid/request-inclusion.cbor",
+      "at": "/tx-ids/0",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-lineage.cbor",
+      "at": "/from/tx-id",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-lineage-frontier.cbor",
+      "at": "/from/tx-id",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/request-outputs-input.cbor",
+      "at": "/query/1/tx-id",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    },
+    {
+      "example": "valid/answer-mint-record.cbor",
+      "at": "/value/mint-tx",
+      "of": "valid/answer-transactions.cbor",
+      "transaction": 0
+    }
+  ],
+  "examples": [
+    {
+      "path": "valid/acquire-latest.cbor",
+      "rule": "acquisition",
+      "expect": "accept",
+      "about": "Acquisition input: open a session on network 42 at the latest point."
+    },
+    {
+      "path": "valid/acquire-point.cbor",
+      "rule": "acquisition",
+      "expect": "accept",
+      "about": "Acquisition input: open a session on network 42 at a named chain point."
+    },
+    {
+      "path": "valid/session-layer-zero.cbor",
+      "rule": "session",
+      "expect": "accept",
+      "about": "Session of a layer-zero provider: unbound, binds-points false, no evidence kind, no lineage walk."
+    },
+    {
+      "path": "valid/session-layer-zero-walks-lineage.cbor",
+      "rule": "session",
+      "expect": "accept",
+      "about": "Session of a layer-zero provider that walks a lineage in one round trip."
+    },
+    {
+      "path": "valid/session-bound.cbor",
+      "rule": "session",
+      "expect": "accept",
+      "about": "Session bound to a chain point, whose profile serves the four version-one evidence kinds."
+    },
+    {
+      "path": "valid/request-outputs-address.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: the outputs at an address."
+    },
+    {
+      "path": "valid/request-outputs-asset.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: the outputs holding an asset."
+    },
+    {
+      "path": "valid/request-outputs-policy.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: the outputs holding any asset of a policy."
+    },
+    {
+      "path": "valid/request-outputs-input.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: the output at a transaction input."
+    },
+    {
+      "path": "valid/request-outputs-reference-script.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: the outputs carrying a reference script."
+    },
+    {
+      "path": "valid/request-outputs-any-of.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: the union of two queries."
+    },
+    {
+      "path": "valid/request-outputs-nested.cbor",
+      "rule": "outputs-request",
+      "expect": "accept",
+      "about": "Input of outputs: a union holding an intersection, queries nested two deep."
+    },
+    {
+      "path": "valid/request-protocol-parameters.cbor",
+      "rule": "protocol-parameters-request",
+      "expect": "accept",
+      "about": "Input of protocol-parameters: none."
+    },
+    {
+      "path": "valid/request-tip.cbor",
+      "rule": "tip-request",
+      "expect": "accept",
+      "about": "Input of tip: none."
+    },
+    {
+      "path": "valid/request-network-time.cbor",
+      "rule": "network-time-request",
+      "expect": "accept",
+      "about": "Input of network-time: none."
+    },
+    {
+      "path": "valid/request-served-network.cbor",
+      "rule": "served-network-request",
+      "expect": "accept",
+      "about": "Input of served-network: none."
+    },
+    {
+      "path": "valid/request-script-registered.cbor",
+      "rule": "script-registered-request",
+      "expect": "accept",
+      "about": "Input of script-registered: a script hash."
+    },
+    {
+      "path": "valid/request-mint-record.cbor",
+      "rule": "mint-record-request",
+      "expect": "accept",
+      "about": "Input of mint-record: an asset."
+    },
+    {
+      "path": "valid/request-history.cbor",
+      "rule": "history-request",
+      "expect": "accept",
+      "about": "Input of history: an asset and a height range."
+    },
+    {
+      "path": "valid/request-history-unbounded.cbor",
+      "rule": "history-request",
+      "expect": "accept",
+      "about": "Input of history: an asset with no height range."
+    },
+    {
+      "path": "valid/request-inclusion.cbor",
+      "rule": "inclusion-request",
+      "expect": "accept",
+      "about": "Input of inclusion: two transaction ids, the first that of a real transaction of the corpus."
+    },
+    {
+      "path": "valid/request-transactions.cbor",
+      "rule": "transactions-request",
+      "expect": "accept",
+      "about": "Input of transactions: the ids of the two real transactions of the corpus."
+    },
+    {
+      "path": "valid/request-lineage.cbor",
+      "rule": "lineage-request",
+      "expect": "accept",
+      "about": "Input of lineage: walk back from an output of the real transaction, holding nothing yet."
+    },
+    {
+      "path": "valid/request-lineage-frontier.cbor",
+      "rule": "lineage-request",
+      "expect": "accept",
+      "about": "Input of lineage: the same walk, stopping at two transactions already held."
+    },
+    {
+      "path": "valid/answer-outputs-unbound.cbor",
+      "rule": "outputs-answer",
+      "expect": "accept",
+      "about": "Answer of outputs from an unbound session: no witness. Its outputs are slices of the bodies of the two real transactions of answer-transactions."
+    },
+    {
+      "path": "valid/answer-outputs-bound-witness.cbor",
+      "rule": "outputs-answer",
+      "expect": "accept",
+      "about": "Answer of outputs from a bound session, with address-membership and address-completeness witnesses."
+    },
+    {
+      "path": "valid/answer-outputs-empty.cbor",
+      "rule": "outputs-answer",
+      "expect": "accept",
+      "about": "Answer of outputs: nothing found, no witness."
+    },
+    {
+      "path": "valid/answer-protocol-parameters.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "accept",
+      "about": "Answer of protocol-parameters: a map with every Conway parameter, no witness. The cost vectors are shortened for the example."
+    },
+    {
+      "path": "valid/answer-protocol-parameters-witness.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "accept",
+      "about": "Answer of protocol-parameters with a protocol-parameters witness (a kind defined for later versions)."
+    },
+    {
+      "path": "valid/answer-tip.cbor",
+      "rule": "tip-answer",
+      "expect": "accept",
+      "about": "Answer of tip: never carries a witness."
+    },
+    {
+      "path": "valid/answer-network-time.cbor",
+      "rule": "network-time-answer",
+      "expect": "accept",
+      "about": "Answer of network-time: a past era and the current era, whose end is null; no witness."
+    },
+    {
+      "path": "valid/answer-network-time-witness.cbor",
+      "rule": "network-time-answer",
+      "expect": "accept",
+      "about": "Answer of network-time with an era-history witness (a kind defined for later versions)."
+    },
+    {
+      "path": "valid/answer-served-network.cbor",
+      "rule": "served-network-answer",
+      "expect": "accept",
+      "about": "Answer of served-network: the network magic."
+    },
+    {
+      "path": "valid/answer-script-registered.cbor",
+      "rule": "script-registered-answer",
+      "expect": "accept",
+      "about": "Answer of script-registered: true."
+    },
+    {
+      "path": "valid/answer-mint-record-null.cbor",
+      "rule": "mint-record-answer",
+      "expect": "accept",
+      "about": "Answer of mint-record: the provider has no mint record for the asset (null)."
+    },
+    {
+      "path": "valid/answer-mint-record.cbor",
+      "rule": "mint-record-answer",
+      "expect": "accept",
+      "about": "Answer of mint-record: minting transaction, the inputs it spent, current supply."
+    },
+    {
+      "path": "valid/answer-history.cbor",
+      "rule": "history-answer",
+      "expect": "accept",
+      "about": "Answer of history: one complete block with two real transactions, the second marked invalid by its block."
+    },
+    {
+      "path": "valid/answer-inclusion.cbor",
+      "rule": "inclusion-answer",
+      "expect": "accept",
+      "about": "Answer of inclusion: one result per requested id, in order; one included, one not found."
+    },
+    {
+      "path": "valid/answer-transactions.cbor",
+      "rule": "transactions-answer",
+      "expect": "accept",
+      "about": "Answer of transactions: two real Conway transactions from a development network, one per requested id in order, each as body, witnesses and validity."
+    },
+    {
+      "path": "valid/answer-transactions-auxiliary.cbor",
+      "rule": "transactions-answer",
+      "expect": "accept",
+      "about": "Answer of transactions: the optional auxiliary component present. Its bytes are a placeholder; the body does not commit to them."
+    },
+    {
+      "path": "valid/answer-lineage.cbor",
+      "rule": "lineage-answer",
+      "expect": "accept",
+      "about": "Answer of lineage: the first link only, the transaction that created the requested output."
+    },
+    {
+      "path": "valid/answer-lineage-empty.cbor",
+      "rule": "lineage-answer",
+      "expect": "accept",
+      "about": "Answer of lineage: nothing to add, the creating transaction is already in the consumer's frontier."
+    },
+    {
+      "path": "valid/refusal-unavailable-point.cbor",
+      "rule": "unavailable-point-refusal",
+      "expect": "accept",
+      "about": "Refusal: the provider does not serve the named point, which it echoes."
+    },
+    {
+      "path": "valid/refusal-session-ended.cbor",
+      "rule": "session-ended-refusal",
+      "expect": "accept",
+      "about": "Refusal: a read on an unbound session that has ended."
+    },
+    {
+      "path": "valid/refusal-wrong-network.cbor",
+      "rule": "wrong-network-refusal",
+      "expect": "accept",
+      "about": "Refusal: acquisition on a network the provider does not serve."
+    },
+    {
+      "path": "valid/refusal-not-covered.cbor",
+      "rule": "not-covered-refusal",
+      "expect": "accept",
+      "about": "Refusal: the provider's coverage does not include the history operation."
+    },
+    {
+      "path": "valid/refusal-unavailable.cbor",
+      "rule": "unavailable-refusal",
+      "expect": "accept",
+      "about": "Refusal: the provider cannot answer now."
+    },
+    {
+      "path": "invalid/answer-tip-with-witness.cbor",
+      "rule": "tip-answer",
+      "expect": "reject",
+      "base": "valid/answer-tip.cbor",
+      "change": "adds a witness to a tip answer",
+      "reason": "the tip is never provable as latest, so its answer admits no witness",
+      "changed-at": [
+        "/witness"
+      ],
+      "error-contains": "[1700000000, [:prim, 0], \"\"]"
+    },
+    {
+      "path": "invalid/session-layer-zero-with-evidence.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-layer-zero.cbor",
+      "change": "lists an evidence kind in a profile whose binds-points is false",
+      "reason": "a profile that does not bind points serves no evidence kind",
+      "changed-at": [
+        "/profile/evidence"
+      ],
+      "error-contains": "[[\"address-membership\"], [:array]"
+    },
+    {
+      "path": "invalid/session-block-hash-31-bytes.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-bound.cbor",
+      "change": "shortens the block hash of the bound chain point to 31 bytes",
+      "reason": "a block hash is exactly 32 bytes",
+      "changed-at": [
+        "/binding/1/block-hash"
+      ],
+      "error-contains": "not reached at 1 in array [\\\"bound\\\", {\\\"slot\\\" => 123456, \\\"block-hash\\\" =>"
+    },
+    {
+      "path": "invalid/request-input-tx-id-31-bytes.cbor",
+      "rule": "outputs-request",
+      "expect": "reject",
+      "base": "valid/request-outputs-input.cbor",
+      "change": "shortens the transaction id of the queried input to 31 bytes",
+      "reason": "a transaction id is exactly 32 bytes",
+      "changed-at": [
+        "/query/1/tx-id"
+      ],
+      "error-contains": "not reached at 0 in array [\\\"input\\\", {\\\"index\\\" => 0, \\\"tx-id\\\" =>"
+    },
+    {
+      "path": "invalid/answer-served-network-with-witness.cbor",
+      "rule": "served-network-answer",
+      "expect": "reject",
+      "base": "valid/answer-served-network.cbor",
+      "change": "adds a witness to a served-network answer",
+      "reason": "served-network has no evidence kind, so its answer admits no witness",
+      "changed-at": [
+        "/witness"
+      ],
+      "error-contains": "[42, [:prim, 0], \"\"]"
+    },
+    {
+      "path": "invalid/request-any-of-empty.cbor",
+      "rule": "outputs-request",
+      "expect": "reject",
+      "base": "valid/request-outputs-any-of.cbor",
+      "change": "replaces the two queries of the any-of with an empty array",
+      "reason": "an any-of holds a non-empty array of queries; an empty union has no meaning in a query",
+      "changed-at": [
+        "/query/1"
+      ],
+      "error-contains": "not reached at 0 in array [] for [:array, [:member, 1, Infinity, nil, [:recurse, \\\"output-query\\\"]]]"
+    },
+    {
+      "path": "invalid/session-unknown-binding-tag.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-bound.cbor",
+      "change": "replaces the binding tag bound with an unknown tag",
+      "reason": "a binding is either bound with a chain point or unbound; no other tag exists in version one",
+      "changed-at": [
+        "/binding/0"
+      ],
+      "error-contains": "not reached at 0 in array [\\\"floating\\\", {\\\"slot\\\" => 123456"
+    },
+    {
+      "path": "invalid/session-unknown-evidence-kind.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-bound.cbor",
+      "change": "renames the first evidence kind of the profile to a kind the format does not define",
+      "reason": "a decoder must not accept an evidence kind it does not know",
+      "changed-at": [
+        "/profile/evidence/0"
+      ],
+      "error-contains": "cannot complete (0, 4) array [\\\"address-existence\\\", \\\"address-completeness\\\""
+    },
+    {
+      "path": "invalid/answer-missing-session-id.cbor",
+      "rule": "served-network-answer",
+      "expect": "reject",
+      "base": "valid/answer-served-network.cbor",
+      "change": "removes the session-id of a served-network answer",
+      "reason": "every answer is bound to its session, so it names it",
+      "changed-at": [
+        "/session-id"
+      ],
+      "error-contains": "[\"served-network\", [:text, \"served-network\"], \"\"]"
+    },
+    {
+      "path": "invalid/answer-output-decoded.cbor",
+      "rule": "outputs-answer",
+      "expect": "reject",
+      "base": "valid/answer-outputs-unbound.cbor",
+      "change": "replaces the first output, a byte string, with a decoded map of its fields",
+      "reason": "outputs are the ledger's own bytes, never re-encoded fields",
+      "changed-at": [
+        "/value/0/output"
+      ],
+      "error-contains": "[:prim, 2], \\\"\\\"] -- cannot complete (0, 3) array [{\\\"input\\\""
+    },
+    {
+      "path": "invalid/answer-witness-empty.cbor",
+      "rule": "outputs-answer",
+      "expect": "reject",
+      "base": "valid/answer-outputs-bound-witness.cbor",
+      "change": "replaces the witness with an empty array",
+      "reason": "a witness is a non-empty array of evidence, and is absent when the answer carries none",
+      "changed-at": [
+        "/witness"
+      ],
+      "error-contains": "[[], [:array, [:member, 1, Infinity, null, [:map, [:member, 1, 1, [:text, \"kind\"]"
+    },
+    {
+      "path": "invalid/answer-history-with-witness.cbor",
+      "rule": "history-answer",
+      "expect": "reject",
+      "base": "valid/answer-history.cbor",
+      "change": "adds a witness to a history answer",
+      "reason": "history needs no evidence in version one, so its answer admits no witness",
+      "changed-at": [
+        "/witness"
+      ],
+      "error-contains": "[[], [:array, [:member, 0, Infinity, null, [:map, [:member, 1, 1, [:text, \"input\"]"
+    },
+    {
+      "path": "invalid/answer-network-time-wrong-witness-kind.cbor",
+      "rule": "network-time-answer",
+      "expect": "reject",
+      "base": "valid/answer-network-time-witness.cbor",
+      "change": "replaces the kind of the era-history witness with address-membership",
+      "reason": "a network-time answer admits only the era-history evidence kind",
+      "changed-at": [
+        "/witness/0/kind"
+      ],
+      "error-contains": "[\"address-membership\", [:text, \"era-history\"], "
+    },
+    {
+      "path": "invalid/request-inclusion-no-ids.cbor",
+      "rule": "inclusion-request",
+      "expect": "reject",
+      "base": "valid/request-inclusion.cbor",
+      "change": "replaces the transaction ids with an empty array",
+      "reason": "an inclusion request names at least one transaction",
+      "changed-at": [
+        "/tx-ids"
+      ],
+      "error-contains": "not reached at 0 in array [] for [:array, [:member, 1, Infinity, nil, [:anno, :size, [:prim, 2], [:int, 32]]]]"
+    },
+    {
+      "path": "invalid/answer-mint-record-negative-supply.cbor",
+      "rule": "mint-record-answer",
+      "expect": "reject",
+      "base": "valid/answer-mint-record.cbor",
+      "change": "replaces the supply with -1",
+      "reason": "a supply is an unsigned integer",
+      "changed-at": [
+        "/value/supply"
+      ],
+      "error-contains": "[-1, [:prim, 0], \"\"]"
+    },
+    {
+      "path": "invalid/request-unknown-operation.cbor",
+      "rule": "mint-record-request",
+      "expect": "reject",
+      "base": "valid/request-mint-record.cbor",
+      "change": "replaces the operation name with one the format does not define",
+      "reason": "a request names one of the operations of version one",
+      "changed-at": [
+        "/operation"
+      ],
+      "error-contains": "[\"mint-history\", [:text, \"mint-record\"], \"\"]"
+    },
+    {
+      "path": "invalid/session-unknown-key.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-layer-zero.cbor",
+      "change": "adds a key the format does not define to a session",
+      "reason": "records are closed in version one: a decoder rejects a key it does not know",
+      "changed-at": [
+        "/provider"
+      ],
+      "error-contains": "not reached at 0 in array [\\\"unbound\\\"] for [:array, [:member, 1, 1, nil, [:text, \\\"bound\\\"]]"
+    },
+    {
+      "path": "invalid/request-asset-name-33-bytes.cbor",
+      "rule": "mint-record-request",
+      "expect": "reject",
+      "base": "valid/request-mint-record.cbor",
+      "change": "lengthens the asset name to 33 bytes",
+      "reason": "an asset name is at most 32 bytes",
+      "changed-at": [
+        "/asset/name"
+      ],
+      "error-contains": "[33, [:range, 0..32, Integer], \"\"]"
+    },
+    {
+      "path": "invalid/answer-history-empty-block.cbor",
+      "rule": "history-answer",
+      "expect": "reject",
+      "base": "valid/answer-history.cbor",
+      "change": "replaces the transactions of the block with an empty array",
+      "reason": "a history block is complete and holds at least one transaction",
+      "changed-at": [
+        "/value/0/transactions"
+      ],
+      "error-contains": "[[], [:array, [:member, 1, Infinity, null, [:map, [:member, 1, 1, [:text, \"body\"]"
+    },
+    {
+      "path": "invalid/answer-transactions-with-witness.cbor",
+      "rule": "transactions-answer",
+      "expect": "reject",
+      "base": "valid/answer-transactions.cbor",
+      "change": "adds a witness to a transactions answer",
+      "reason": "transactions are checked by the client through their hash links, so the answer admits no witness",
+      "changed-at": [
+        "/witness"
+      ],
+      "error-contains": "[true, [:prim, 7, 21], \"\"]"
+    },
+    {
+      "path": "invalid/answer-lineage-with-witness.cbor",
+      "rule": "lineage-answer",
+      "expect": "reject",
+      "base": "valid/answer-lineage.cbor",
+      "change": "adds a witness to a lineage answer",
+      "reason": "a lineage is checked by the client link by link, so the answer admits no witness",
+      "changed-at": [
+        "/witness"
+      ],
+      "error-contains": "[true, [:prim, 7, 21], \"\"]"
+    },
+    {
+      "path": "invalid/refusal-evidence-failure.cbor",
+      "rule": "unavailable-refusal",
+      "expect": "reject",
+      "base": "valid/refusal-unavailable.cbor",
+      "change": "replaces the refusal tag with evidence-failure",
+      "reason": "evidence-failure is an outcome the terminal computes; no provider refusal carries it",
+      "changed-at": [
+        "/refusal"
+      ],
+      "error-contains": "[\"evidence-failure\", [:text, \"unavailable\"], \"\"]"
+    },
+    {
+      "path": "invalid/refusal-no-root.cbor",
+      "rule": "session-ended-refusal",
+      "expect": "reject",
+      "base": "valid/refusal-session-ended.cbor",
+      "change": "replaces the refusal tag with no-root",
+      "reason": "no-root is an outcome the terminal computes; no provider refusal carries it",
+      "changed-at": [
+        "/refusal"
+      ],
+      "error-contains": "[\"no-root\", [:text, \"session-ended\"], \"\"]"
+    },
+    {
+      "path": "invalid/refusal-not-covered-unknown-operation.cbor",
+      "rule": "not-covered-refusal",
+      "expect": "reject",
+      "base": "valid/refusal-not-covered.cbor",
+      "change": "replaces the operation with submit, which is outside the seam",
+      "reason": "a refusal names an operation of version one; submission stays outside the seam",
+      "changed-at": [
+        "/operation"
+      ],
+      "error-contains": "[\"submit\", [:text, \"lineage\"], \"\"]"
+    },
+    {
+      "path": "invalid/session-missing-walks-lineage.cbor",
+      "rule": "session",
+      "expect": "reject",
+      "base": "valid/session-layer-zero.cbor",
+      "change": "removes walks-lineage from the capability profile",
+      "reason": "a profile declares whether the provider walks a lineage, so a consumer knows before reading",
+      "changed-at": [
+        "/profile/walks-lineage"
+      ],
+      "error-contains": "not reached at 0 in array [\\\"unbound\\\"] for [:array, [:member, 1, 1, nil, [:text, \\\"bound\\\"]]"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-as-bytes.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "replaces the map of parameters with a byte string",
+      "reason": "protocol parameters are a map defined by the CDDL, never ledger bytes",
+      "changed-at": [
+        "/value"
+      ],
+      "error-contains": "[h'B80000000000000000', [:map, [:member, 1, 1, [:text, \"min-fee-a\"]"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-missing-field.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "removes key-deposit from the parameters",
+      "reason": "every parameter is present: a consumer never has to guess a default",
+      "changed-at": [
+        "/value/key-deposit"
+      ],
+      "error-contains": "[1100, [:prim, 0], \"\"]"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-zero-denominator.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "replaces the denominator of the expansion rate with 0",
+      "reason": "a ratio has a positive denominator",
+      "changed-at": [
+        "/value/expansion-rate/denominator"
+      ],
+      "error-contains": "[0, [:range, 1..18446744073709551615, Integer], \"\"]"
+    },
+    {
+      "path": "invalid/answer-transactions-old-framing.cbor",
+      "rule": "transactions-answer",
+      "expect": "reject",
+      "base": "valid/answer-transactions.cbor",
+      "change": "adds a tx field holding the standalone four-element transaction encoding",
+      "reason": "a transaction is its body, witnesses and optional auxiliary data as the block holds them; the standalone encoding is not used and a second validity flag would disagree with valid",
+      "changed-at": [
+        "/value/0/tx"
+      ],
+      "error-contains": "not reached at 0 in array [{\\\"tx\\\" =>"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-ex-units-2-63.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "replaces the memory units of a transaction with 2^63",
+      "reason": "execution units are bounded by the ledger's max_int64",
+      "changed-at": [
+        "/value/max-tx-ex-units/mem"
+      ],
+      "error-contains": "[9223372036854775808, [:range, 0..9223372036854775807, Integer], \"\"]"
+    },
+    {
+      "path": "invalid/answer-protocol-parameters-cost-coefficient-2-63.cbor",
+      "rule": "protocol-parameters-answer",
+      "expect": "reject",
+      "base": "valid/answer-protocol-parameters.cbor",
+      "change": "replaces the first Plutus V3 cost coefficient with 2^63",
+      "reason": "cost-model coefficients are the ledger's int64",
+      "changed-at": [
+        "/value/cost-models/plutus-v3/0"
+      ],
+      "error-contains": "[9223372036854775808, [:range, -9223372036854775808..9223372036854775807, Integer], "
+    }
+  ]
+}

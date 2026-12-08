@@ -1,0 +1,9 @@
+/ Acquisition input: open a session on network 42 at a named chain point. /
+{
+  "operation": "acquire",
+  "network": 42,
+  "at": [
+    "point",
+    {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+  ]
+}

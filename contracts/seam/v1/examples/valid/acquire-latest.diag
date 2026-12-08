@@ -1,0 +1,6 @@
+/ Acquisition input: open a session on network 42 at the latest point. /
+{
+  "operation": "acquire",
+  "network": 42,
+  "at": ["latest"]
+}

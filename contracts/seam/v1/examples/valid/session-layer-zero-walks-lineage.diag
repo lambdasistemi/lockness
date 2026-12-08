@@ -1,0 +1,12 @@
+/ Session of a layer-zero provider that walks a lineage in one round trip. /
+{
+  "session-id": "s-0003",
+  "network": 42,
+  "binding": ["unbound"],
+  "profile": {
+    "version": 1,
+    "binds-points": false,
+    "evidence": [],
+    "walks-lineage": true
+  }
+}

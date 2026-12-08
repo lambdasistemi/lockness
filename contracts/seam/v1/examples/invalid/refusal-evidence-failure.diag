@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example refusal-unavailable: replaces the refusal tag with evidence-failure /
+{"refusal": "evidence-failure", "reason": "backend is catching up"}

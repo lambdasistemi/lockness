@@ -1,0 +1,13 @@
+/ INVALID. Changes the valid example session-layer-zero: adds a key the format does not define to a session /
+{
+  "session-id": "s-0001",
+  "network": 42,
+  "binding": ["unbound"],
+  "profile": {
+    "version": 1,
+    "binds-points": false,
+    "evidence": [],
+    "walks-lineage": false
+  },
+  "provider": "koios"
+}

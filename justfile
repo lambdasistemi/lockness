@@ -4,6 +4,7 @@ default:
 ci:
     ./tools/check-model.sh
     ./tools/check-docs.sh
+    ./tools/check-cddl.sh
 
 docs:
     ./tools/check-docs.sh
