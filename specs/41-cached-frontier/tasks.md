@@ -2,12 +2,12 @@
 
 ## Cached frontier
 
-- [ ] frontier-walk: graph walk with a terminal-chosen stop set, reached items recorded.
-- [ ] frontier-equivalence: prove the frontier walk plus reached cache equals the walk to the mints.
-- [ ] frontier-counterexamples: stop on a provider's statement hides a relevant transaction.
-- [ ] certain-cache: prove a point deeper than the security parameter survives a bounded rollback.
-- [ ] probable-cache: prove reconciliation keeps only reached items; keeping an unreached item combines branches.
-- [ ] frontier-controls: mutation script and journeys wired into the model gate.
+- [x] frontier-walk: graph walk with a terminal-chosen stop set, reached items recorded.
+- [x] frontier-equivalence: prove the frontier walk plus reached cache equals the walk to the mints.
+- [x] frontier-counterexamples: stop on a provider's statement hides a relevant transaction.
+- [x] certain-cache: prove a point deeper than the security parameter survives a bounded rollback.
+- [x] probable-cache: prove reconciliation keeps only reached items; keeping an unreached item combines branches.
+- [x] frontier-controls: mutation script and journeys wired into the model gate.
 
 ## Suffix history and anchor windows
 

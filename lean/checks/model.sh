@@ -178,4 +178,16 @@ usage_failure 'unknown lineage scenario' lineage unknown
 usage_failure 'lineage <complete|substituted-body|stop-on-claim|invalid-flag|two-carrying-inputs|exhausted-fuel|collateral-return|flag-disagrees|index-out-of-range>' lineage
 stage lake env bash checks/lineage-mutations.sh
 echo "LINEAGE-GATE passed journeys=9 completeness=accepted-walk-from-live-output-lists-exactly-the-transactions-whose-effective-outputs-carry-the-token-valid-or-collateral-return-ending-at-the-mint ids=no-duplicates links=body-hash-flag-agreement-carrying-and-fuel branch=index-selects-ordinary-or-collateral-return mutations=body-hash-check-removed,stop-on-claim,carrying-check-removed,partial-fuel-accepted,flag-agreement-removed,branch-ignored survivors=several-carrying-inputs-refusal-removed"
-echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only lineage=walk-complete-from-live-output-to-mint verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"
+stage lake env lean Lockness/Tests/Frontier.lean
+stage lake env lean Lockness/Counterexamples/FrontierRefutation.lean
+stage lake exe lockness-sim frontier frontier-equals-mints
+stage lake exe lockness-sim frontier stop-on-claim
+stage lake exe lockness-sim frontier certain-after-rollback
+stage lake exe lockness-sim frontier probable-reached
+stage lake exe lockness-sim frontier probable-unreached
+stage lake exe lockness-sim frontier keep-unreached
+usage_failure 'unknown frontier scenario' frontier unknown
+usage_failure 'frontier <frontier-equals-mints|stop-on-claim|certain-after-rollback|probable-reached|probable-unreached|keep-unreached>' frontier
+stage lake env bash checks/frontier-mutations.sh
+echo "FRONTIER-GATE passed journeys=6 equivalence=frontier-walk-plus-cached-ids-behind-reached-items-equals-walk-to-mints-under-body-hash-binding-only items=id-with-branch stop=terminal-frontier-never-provider-claim certain=point-deeper-than-k-survives-rollback-of-at-most-k probable=reconcile-keeps-only-reached-entries mutations=stop-read-from-provider,body-hash-check-removed,unreached-entries-kept,certain-bound-weakened"
+echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only lineage=walk-complete-from-live-output-to-mint frontier=cached-walk-equals-walk-to-mints verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"
