@@ -1,0 +1,33 @@
+/ Answer of outputs from a bound session, with address-membership and address-completeness witnesses. /
+{
+  "operation": "outputs",
+  "session-id": "s-0002",
+  "value": [
+    {
+      "input": {"tx-id": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a', "index": 1},
+      "output": h'a300581d7067bb50e5aab678b9955e1d8981050a14e0f93da912b3a8b4a7161c
+         a701821a002dc6c0a1581c499291dbc77fb84b590e4f2d728788aa06191627a2
+         c5c95b6bc4d679a15820945b296feccd7b562a353f7600d57ca963e8b0dd992a
+         a7b57409453860505fef01028201d81858d1d87b9fd8799fd8799f581c499291
+         dbc77fb84b590e4f2d728788aa06191627a2c5c95b6bc4d6795820e96d25b0ec
+         f52b009abdbbb2cb7638f73d82a275eb92ee9564e80dbfa551ed80ffd8799f58
+         1c499291dbc77fb84b590e4f2d728788aa06191627a2c5c95b6bc4d679582094
+         5b296feccd7b562a353f7600d57ca963e8b0dd992aa7b57409453860505fefff
+         4a6d6561737572652d3031581c029f1373b1f5da3995dc9dc0d7f1a83fe47523
+         57d1867ae52a1e72961a002dc6c0ffa14b6d6561737572656d656e7445626174
+         6368ff'
+    }
+  ],
+  "witness": [
+    {
+      "kind": "address-membership",
+      "partner-root": h'f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0',
+      "proof": h'9fd8799f00ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff'
+    },
+    {
+      "kind": "address-completeness",
+      "partner-root": h'f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0',
+      "proof": h'9fd8799f00ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff'
+    }
+  ]
+}

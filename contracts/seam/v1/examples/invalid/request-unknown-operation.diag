@@ -1,0 +1,5 @@
+/ INVALID. Changes the valid example request-mint-record: replaces the operation name with one the format does not define /
+{
+  "operation": "mint-history",
+  "asset": {"policy": h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0', "name": h'434845434b504f494e54'}
+}

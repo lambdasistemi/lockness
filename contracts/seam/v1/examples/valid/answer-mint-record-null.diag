@@ -1,0 +1,2 @@
+/ Answer of mint-record: the asset was never minted in the served chain (null). /
+{"operation": "mint-record", "session-id": "s-0001", "value": null}

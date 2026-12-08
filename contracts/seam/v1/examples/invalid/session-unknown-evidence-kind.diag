@@ -1,0 +1,15 @@
+/ INVALID. Changes the valid example session-bound: renames the first evidence kind of the profile to a kind the format does not define /
+{
+  "session-id": "s-0002",
+  "network": 42,
+  "binding": [
+    "bound",
+    {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+  ],
+  "profile": {
+    "version": 1,
+    "binds-points": true,
+    "evidence": ["address-existence", "address-completeness", "asset-membership", "asset-completeness"],
+    "walks-lineage": true
+  }
+}

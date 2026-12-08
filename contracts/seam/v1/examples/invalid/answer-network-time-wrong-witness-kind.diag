@@ -1,0 +1,27 @@
+/ INVALID. Changes the valid example answer-network-time-witness: replaces the kind of the era-history witness with address-membership /
+{
+  "operation": "network-time",
+  "session-id": "s-0002",
+  "value": {
+    "system-start": 1654041600000,
+    "eras": [
+      {
+        "start": {"time": 0, "slot": 0, "epoch": 0},
+        "end": {"time": 345600000, "slot": 86400, "epoch": 4},
+        "epoch-size": 21600,
+        "slot-length": 20000,
+        "safe-zone": 4320
+      },
+      {
+        "start": {"time": 345600000, "slot": 86400, "epoch": 4},
+        "end": null,
+        "epoch-size": 432000,
+        "slot-length": 1000,
+        "safe-zone": 129600
+      }
+    ]
+  },
+  "witness": [
+    {"kind": "address-membership", "proof": h'9fd8799f00ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff'}
+  ]
+}

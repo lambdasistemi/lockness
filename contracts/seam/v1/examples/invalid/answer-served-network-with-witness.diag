@@ -1,0 +1,13 @@
+/ INVALID. Changes the valid example answer-served-network: adds a witness to a served-network answer /
+{
+  "operation": "served-network",
+  "session-id": "s-0001",
+  "value": 42,
+  "witness": [
+    {
+      "kind": "address-membership",
+      "partner-root": h'f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0',
+      "proof": h'9fd8799f00ffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeff'
+    }
+  ]
+}

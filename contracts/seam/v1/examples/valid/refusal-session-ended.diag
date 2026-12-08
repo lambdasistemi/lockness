@@ -1,0 +1,2 @@
+/ Refusal: a read on an unbound session that has ended. /
+{"refusal": "session-ended", "session-id": "s-0001"}

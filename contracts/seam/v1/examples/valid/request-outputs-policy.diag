@@ -1,0 +1,5 @@
+/ Input of outputs: the outputs holding any asset of a policy. /
+{
+  "operation": "outputs",
+  "query": ["policy", h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0']
+}

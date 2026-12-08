@@ -1,0 +1,15 @@
+/ INVALID. Changes the valid example session-bound: shortens the block hash of the bound chain point to 31 bytes /
+{
+  "session-id": "s-0002",
+  "network": 42,
+  "binding": [
+    "bound",
+    {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+  ],
+  "profile": {
+    "version": 1,
+    "binds-points": true,
+    "evidence": ["address-membership", "address-completeness", "asset-membership", "asset-completeness"],
+    "walks-lineage": true
+  }
+}

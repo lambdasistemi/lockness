@@ -1,0 +1,15 @@
+/ INVALID. Changes the valid example session-bound: replaces the binding tag bound with an unknown tag /
+{
+  "session-id": "s-0002",
+  "network": 42,
+  "binding": [
+    "floating",
+    {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+  ],
+  "profile": {
+    "version": 1,
+    "binds-points": true,
+    "evidence": ["address-membership", "address-completeness", "asset-membership", "asset-completeness"],
+    "walks-lineage": true
+  }
+}

@@ -1,0 +1,2 @@
+/ Answer of served-network: the network magic. /
+{"operation": "served-network", "session-id": "s-0001", "value": 42}

@@ -1,0 +1,19 @@
+/ Answer of outputs from an unbound session: no witness. Its outputs are slices of the real transaction of answer-transactions. /
+{
+  "operation": "outputs",
+  "session-id": "s-0001",
+  "value": [
+    {
+      "input": {"tx-id": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a', "index": 0},
+      "output": h'a300581d70499291dbc77fb84b590e4f2d728788aa06191627a2c5c95b6bc4d6
+         7901821a001484d0a1581c499291dbc77fb84b590e4f2d728788aa06191627a2
+         c5c95b6bc4d679a15820e96d25b0ecf52b009abdbbb2cb7638f73d82a275eb92
+         ee9564e80dbfa551ed8001028201d8185826d8799f58209e5eb12717efc2958e
+         0e46188be41a2659a4a5caa6f38c3a30391041e70508b1ff'
+    },
+    {
+      "input": {"tx-id": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a', "index": 2},
+      "output": h'82581d6042cfc6d724efaaa734d83d8a34fbe8d4a9aeb99ea51afefd28a4a9031a774a0cbb'
+    }
+  ]
+}

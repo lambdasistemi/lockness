@@ -1,0 +1,15 @@
+/ INVALID. Changes the valid example answer-outputs-unbound: replaces the first output, a byte string, with a decoded map of its fields /
+{
+  "operation": "outputs",
+  "session-id": "s-0001",
+  "value": [
+    {
+      "input": {"tx-id": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a', "index": 0},
+      "output": {"address": h'61abababababababababababababababababababababababababababab', "lovelace": 3000000}
+    },
+    {
+      "input": {"tx-id": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a', "index": 2},
+      "output": h'82581d6042cfc6d724efaaa734d83d8a34fbe8d4a9aeb99ea51afefd28a4a9031a774a0cbb'
+    }
+  ]
+}

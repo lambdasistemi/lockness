@@ -1,0 +1,2 @@
+/ Refusal: acquisition on a network the provider does not serve. /
+{"refusal": "wrong-network", "asked": 1, "served": 42}

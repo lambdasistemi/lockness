@@ -1,0 +1,5 @@
+/ Input of outputs: the outputs carrying a reference script. /
+{
+  "operation": "outputs",
+  "query": ["reference-script", h'd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0']
+}

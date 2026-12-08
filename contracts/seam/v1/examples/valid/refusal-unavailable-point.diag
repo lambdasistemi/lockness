@@ -1,0 +1,6 @@
+/ Refusal: the provider does not serve the named point, which it echoes. /
+{
+  "refusal": "unavailable-point",
+  "network": 42,
+  "point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+}

@@ -1,0 +1,5 @@
+/ INVALID. Changes the valid example request-outputs-any-of: replaces the two queries of the any-of with an empty array /
+{
+  "operation": "outputs",
+  "query": ["any-of", []]
+}
