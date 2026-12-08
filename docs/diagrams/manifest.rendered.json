@@ -47,6 +47,12 @@
     "width": 1568,
     "height": 900
   },
+  "seam": {
+    "inputs": "e3fb9bea0c043e043ef7cbb87f0c17c5add73e9e8c7b79357f943d8b0516d119",
+    "image": "6acff3494aa55f195d81bfaa0f48bf31e476405a8d777d0fb90b5212fe443377",
+    "width": 888,
+    "height": 1572
+  },
   "root-chain": {
     "inputs": "fd4ae2b542414192ba45279b817f7531eccd94cbff1a90a73073960a7b0473da",
     "image": "7098983bec3bc069059b7c0da7bb23faf57a815694d3fd2a1ce4ee5ece05cf2a",
