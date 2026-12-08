@@ -1,0 +1,450 @@
+; Lockness seam data format, version one.
+;
+; Every object is CBOR. A record is a map with text keys and no keys beyond
+; those named here. A choice between alternatives is an array whose first
+; element is a text tag. Byte strings carry ledger data exactly as the ledger
+; encodes it; the format never re-encodes it.
+;
+; Rules a decoder starts from: `request`, `session`, `answer` and `refusal`.
+; `acquisition` is the request of the operation that opens a session and is one
+; of the alternatives of `request`; `session` is its answer. A provider answers
+; a request with an answer (or a session) or with a refusal; how the two are
+; framed belongs to the transport, not to this format.
+
+; ---- shared values ----------------------------------------------------------
+
+network = uint                       ; the network magic
+block-hash = bstr .size 32
+tx-id = bstr .size 32
+policy-id = bstr .size 28
+script-hash = bstr .size 28
+asset-name = bstr .size (0..32)
+address = bstr                       ; the ledger's address bytes
+
+; The output's bytes exactly as they appear inside the CBOR of the transaction
+; that created it, whichever provider serves it. Never re-encoded: a provider
+; that holds a decoded output must serve the original bytes, so that the same
+; output has the same bytes from every provider.
+output = bstr
+
+asset = {
+  "policy": policy-id,
+  "name": asset-name,
+}
+
+chain-point = {
+  "slot": uint,
+  "block-hash": block-hash,
+}
+
+tx-input = {
+  "tx-id": tx-id,
+  "index": uint,
+}
+
+output-entry = {
+  "input": tx-input,
+  "output": output,
+}
+
+; The transaction exactly as it appears in its block: body, witness set and
+; auxiliary data. `valid` is the block's validity flag for it.
+tx-material-fields = (
+  "tx": bstr,
+  "valid": bool,
+)
+
+tx-material = { tx-material-fields }
+
+; ---- session ----------------------------------------------------------------
+
+binding = ["bound", chain-point] / ["unbound"]
+
+; A profile that does not bind points serves no evidence kind: the second
+; alternative is the layer-zero profile.
+; `walks-lineage` says whether a `lineage` answer may go beyond the first link.
+capability-profile =
+    { "version": 1, "binds-points": true, "evidence": [* evidence-kind],
+      "walks-lineage": bool }
+  / { "version": 1, "binds-points": false, "evidence": [], "walks-lineage": bool }
+
+acquisition = {
+  "operation": "acquire",
+  "network": network,
+  "at": ["latest"] / ["point", chain-point],
+}
+
+session = {
+  "session-id": tstr,
+  "network": network,
+  "binding": binding,
+  "profile": capability-profile,
+}
+
+; ---- evidence ---------------------------------------------------------------
+
+; Kinds of version one.
+tree-evidence-kind = "address-membership" / "address-completeness"
+                   / "asset-membership" / "asset-completeness"
+
+; Kinds defined for later versions and served by no version-one provider.
+later-evidence-kind = "protocol-parameters" / "era-history"
+
+evidence-kind = tree-evidence-kind / later-evidence-kind
+
+; `partner-root` is the root of the other tree, so a terminal recomputes the
+; combined root of the two trees from the proven one. `proof` is opaque: its
+; format belongs to the index implementation.
+tree-evidence = {
+  "kind": tree-evidence-kind,
+  "partner-root": bstr .size 32,
+  "proof": bstr,
+}
+
+protocol-parameters-evidence = {
+  "kind": "protocol-parameters",
+  "proof": bstr,
+}
+
+era-history-evidence = {
+  "kind": "era-history",
+  "proof": bstr,
+}
+
+; ---- requests: one map per operation, each starting with `operation` --------
+
+output-query =
+    ["address", address]
+  / ["asset", asset]
+  / ["policy", policy-id]
+  / ["input", tx-input]
+  / ["reference-script", script-hash]
+  / ["any-of", [+ output-query]]
+  / ["all-of", [+ output-query]]
+
+outputs-request = {
+  "operation": "outputs",
+  "query": output-query,
+}
+
+protocol-parameters-request = { "operation": "protocol-parameters" }
+tip-request = { "operation": "tip" }
+network-time-request = { "operation": "network-time" }
+served-network-request = { "operation": "served-network" }
+
+script-registered-request = {
+  "operation": "script-registered",
+  "script": script-hash,
+}
+
+mint-record-request = {
+  "operation": "mint-record",
+  "asset": asset,
+}
+
+history-request = {
+  "operation": "history",
+  "asset": asset,
+  ? "from-height": uint,
+  ? "through-height": uint,
+}
+
+inclusion-request = {
+  "operation": "inclusion",
+  "tx-ids": [+ tx-id],
+}
+
+transactions-request = {
+  "operation": "transactions",
+  "tx-ids": [+ tx-id],
+}
+
+lineage-request = {
+  "operation": "lineage",
+  "from": tx-input,                  ; an output; the walk starts at its creating transaction
+  "frontier": [* tx-id],             ; transactions the consumer already holds
+}
+
+request =
+    acquisition
+  / outputs-request
+  / protocol-parameters-request
+  / tip-request
+  / network-time-request
+  / served-network-request
+  / script-registered-request
+  / mint-record-request
+  / history-request
+  / inclusion-request
+  / transactions-request
+  / lineage-request
+
+; ---- answers: one map per operation -----------------------------------------
+;
+; Every answer names its session. An answer of an unbound session may carry a
+; witness; the format does not forbid it, the terminal never checks it. A
+; `witness` is a non-empty array, and is absent when the answer carries none.
+; Only the operations with an evidence kind admit the key.
+
+outputs-answer = {
+  "operation": "outputs",
+  "session-id": tstr,
+  "value": [* output-entry],
+  ? "witness": [+ tree-evidence],
+}
+
+protocol-parameters-answer = {
+  "operation": "protocol-parameters",
+  "session-id": tstr,
+  "value": protocol-parameters,
+  ? "witness": [+ protocol-parameters-evidence],
+}
+
+tip-answer = {
+  "operation": "tip",
+  "session-id": tstr,
+  "value": {
+    "slot": uint,
+    "block-hash": block-hash,
+    "height": uint,
+    "block-time": uint,                ; seconds
+  },
+}
+
+bound = {
+  "time": uint,                        ; milliseconds relative to the system start
+  "slot": uint,
+  "epoch": uint,
+}
+
+era-summary = {
+  "start": bound,
+  "end": bound / null,                 ; null for the current era
+  "epoch-size": uint,
+  "slot-length": uint,                 ; milliseconds
+  "safe-zone": uint,                   ; slots
+}
+
+network-time-answer = {
+  "operation": "network-time",
+  "session-id": tstr,
+  "value": {
+    "system-start": uint,              ; milliseconds since the Unix epoch
+    "eras": [+ era-summary],
+  },
+  ? "witness": [+ era-history-evidence],
+}
+
+served-network-answer = {
+  "operation": "served-network",
+  "session-id": tstr,
+  "value": network,
+}
+
+script-registered-answer = {
+  "operation": "script-registered",
+  "session-id": tstr,
+  "value": bool,
+}
+
+mint-record-answer = {
+  "operation": "mint-record",
+  "session-id": tstr,
+  "value": null / {
+    "mint-tx": tx-id,
+    "spent": [* tx-input],
+    "supply": uint,
+  },
+}
+
+; A historical transaction resolves every spent and referenced input.
+historical-tx = {
+  tx-material-fields,
+  "spent": [* output-entry],
+  "references": [* output-entry],
+}
+
+history-block = {
+  "height": uint,
+  "point": chain-point,
+  "transactions": [+ historical-tx],
+}
+
+history-answer = {
+  "operation": "history",
+  "session-id": tstr,
+  "value": [* history-block],
+}
+
+; One result per requested id, in the order of the request.
+inclusion-result = ["included", chain-point, uint]   ; confirmations
+                 / ["not-found"]
+
+inclusion-answer = {
+  "operation": "inclusion",
+  "session-id": tstr,
+  "value": [+ inclusion-result],
+}
+
+; Transactions by id, in the order of the request. An id the provider cannot
+; serve is a refusal (`not-covered`), never a gap in the array.
+transactions-answer = {
+  "operation": "transactions",
+  "session-id": tstr,
+  "value": [+ tx-material],
+}
+
+; The transactions walking back from the one that created `from` toward its
+; mint. The provider may stop anywhere: at a frontier id, at a mint, or after
+; the first link. The array is never a claim that the walk is complete.
+lineage-answer = {
+  "operation": "lineage",
+  "session-id": tstr,
+  "value": [* tx-material],
+}
+
+answer =
+    outputs-answer
+  / protocol-parameters-answer
+  / tip-answer
+  / network-time-answer
+  / served-network-answer
+  / script-registered-answer
+  / mint-record-answer
+  / history-answer
+  / inclusion-answer
+  / transactions-answer
+  / lineage-answer
+
+; ---- protocol parameters ----------------------------------------------------
+;
+; The Conway protocol parameters in force, one entry per parameter, none
+; optional. Names follow the ledger's; sizes follow the ledger's CDDL.
+
+coin = uint
+
+; A rational number. A unit interval holds a numerator not above its
+; denominator; CDDL cannot state that, the consumer's checks do.
+ratio = {
+  "numerator": uint,
+  "denominator": 1..18446744073709551615,
+}
+
+ex-units = {
+  "mem": uint,
+  "steps": uint,
+}
+
+; Cost vectors have a ledger-defined length per language and the ledger
+; accepts longer ones, so the format fixes only that they are integers.
+cost-models = {
+  "plutus-v1": [* int],
+  "plutus-v2": [* int],
+  "plutus-v3": [* int],
+}
+
+pool-voting-thresholds = {
+  "motion-no-confidence": ratio,
+  "committee-normal": ratio,
+  "committee-no-confidence": ratio,
+  "hard-fork-initiation": ratio,
+  "security-relevant-parameter": ratio,
+}
+
+drep-voting-thresholds = {
+  "motion-no-confidence": ratio,
+  "committee-normal": ratio,
+  "committee-no-confidence": ratio,
+  "update-constitution": ratio,
+  "hard-fork-initiation": ratio,
+  "pp-network-group": ratio,
+  "pp-economic-group": ratio,
+  "pp-technical-group": ratio,
+  "pp-governance-group": ratio,
+  "treasury-withdrawal": ratio,
+}
+
+protocol-parameters = {
+  "min-fee-a": coin,
+  "min-fee-b": coin,
+  "max-block-body-size": uint .size 4,
+  "max-tx-size": uint .size 4,
+  "max-block-header-size": uint .size 2,
+  "key-deposit": coin,
+  "pool-deposit": coin,
+  "max-epoch": uint .size 4,
+  "n-opt": uint .size 2,
+  "pool-pledge-influence": ratio,
+  "expansion-rate": ratio,
+  "treasury-growth-rate": ratio,
+  "min-pool-cost": coin,
+  "coins-per-utxo-byte": coin,
+  "cost-models": cost-models,
+  "execution-prices": { "mem": ratio, "steps": ratio },
+  "max-tx-ex-units": ex-units,
+  "max-block-ex-units": ex-units,
+  "max-value-size": uint .size 4,
+  "collateral-percentage": uint .size 2,
+  "max-collateral-inputs": uint .size 2,
+  "pool-voting-thresholds": pool-voting-thresholds,
+  "drep-voting-thresholds": drep-voting-thresholds,
+  "min-committee-size": uint .size 2,
+  "committee-term-limit": uint .size 4,
+  "gov-action-validity-period": uint .size 4,
+  "gov-action-deposit": coin,
+  "drep-deposit": coin,
+  "drep-inactivity-period": uint .size 4,
+  "min-fee-ref-script-cost-per-byte": ratio,
+  "protocol-version": { "major": 0..12, "minor": uint .size 4 },
+}
+
+; ---- refusals ---------------------------------------------------------------
+;
+; A refusal answers a request instead of an answer. `no-root` and
+; `evidence-failure` are outcomes a terminal computes; no refusal carries them.
+; An empty result inside a provider's coverage is an answer, never a refusal.
+
+; The operations whose answers a provider may decline to cover.
+operation-name = "outputs" / "protocol-parameters" / "tip" / "network-time"
+               / "served-network" / "script-registered" / "mint-record"
+               / "history" / "inclusion" / "transactions" / "lineage"
+
+; Acquisition at a named point the provider does not serve; any read on a bound
+; session that expired, was released or was abandoned (it echoes its point).
+unavailable-point-refusal = {
+  "refusal": "unavailable-point",
+  "network": network,
+  "point": chain-point,
+}
+
+; The same for an unbound session, which has no point to echo.
+session-ended-refusal = {
+  "refusal": "session-ended",
+  "session-id": tstr,
+}
+
+; Acquisition on a network the provider does not serve.
+wrong-network-refusal = {
+  "refusal": "wrong-network",
+  "asked": network,
+  "served": network,
+}
+
+; An operation whose answer the provider's declared coverage does not include.
+not-covered-refusal = {
+  "refusal": "not-covered",
+  "operation": operation-name,
+}
+
+; The provider cannot answer now: availability, never evidence.
+unavailable-refusal = {
+  "refusal": "unavailable",
+  "reason": tstr,
+}
+
+refusal =
+    unavailable-point-refusal
+  / session-ended-refusal
+  / wrong-network-refusal
+  / not-covered-refusal
+  / unavailable-refusal
