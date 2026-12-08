@@ -18,6 +18,10 @@ For every example under contracts/seam/v1/examples the check proves:
   example, whatever its position, and every `*-request`, `*-answer` and
   `*-refusal` rule is an alternative of its union; the schema defines each rule
   once, without `/=` or `//=` augmentation, which the census could not see;
+* every evidence kind of the `evidence-kind` rule is listed by the profile of a valid
+  session and is the `kind` of an evidence object in the witness of a valid answer
+  whose operation admits it; the kinds and the admitting answers are read from the
+  schema, never listed here;
 * every output listed under `slices`, and every output entry that names a
   transaction of the corpus, is a byte-for-byte slice of that transaction's
   `body`; every transaction id listed under `transaction-ids` is the hash of
@@ -353,6 +357,57 @@ def named_as_member(schema_text, union):
     return re.findall(rf"^({suffix}) =", schema_text, re.M)
 
 
+def rule_bodies(code):
+    """Every rule of the schema (comments already removed) -> the text after its `=`."""
+    heads = list(re.finditer(r"^([a-z][a-z0-9-]*)[ \t]*=", code, re.M))
+    return {
+        m.group(1): code[m.end(): heads[i + 1].start() if i + 1 < len(heads) else len(code)]
+        for i, m in enumerate(heads)
+    }
+
+
+def literal_choices(rules, name, seen=()):
+    """The text literals a rule chooses between, following rules that are themselves
+    choices of literals. Returns (set of literals, problems)."""
+    if name in seen or name not in rules:
+        return set(), [f"rule {name} is not a choice of text literals the census can read"]
+    literals, problems = set(), []
+    for alt in (a.strip() for a in rules[name].split("/")):
+        if re.fullmatch(r'"[^"]*"', alt):
+            literals.add(alt[1:-1])
+        elif RULE.match(alt):
+            sub, probs = literal_choices(rules, alt, seen + (name,))
+            literals |= sub
+            problems += probs
+        else:
+            problems.append(f"rule {name} has the alternative {alt!r}, which is neither a text literal nor a rule")
+    return literals, problems
+
+
+def evidence_census_inputs(rules, answers):
+    """The evidence kinds of the schema and, for each, the answer rules that admit it.
+
+    The kinds are those of the `evidence-kind` rule. An answer rule admits the kinds of
+    the evidence rule its `witness` array holds, read from that rule's `kind` field.
+    Returns (kinds, admitting answer rules by kind, problems)."""
+    kinds, problems = literal_choices(rules, "evidence-kind")
+    admitted = {k: set() for k in kinds}
+    for answer in answers:
+        m = re.search(r'"witness"[ \t]*:[ \t]*\[\+[ \t]*([a-z][a-z0-9-]*)[ \t]*\]', rules.get(answer, ""))
+        if not m:
+            continue
+        kind_field = re.search(r'"kind"[ \t]*:[ \t]*([^,\n]+?)[ \t]*,', rules.get(m.group(1), ""))
+        if not kind_field:
+            problems.append(f"{answer} carries {m.group(1)} evidence, whose `kind` field the census cannot read")
+            continue
+        field = kind_field.group(1)
+        found, probs = ({field[1:-1]}, []) if re.fullmatch(r'"[^"]*"', field) else literal_choices(rules, field)
+        problems += probs
+        for kind in found:
+            admitted.setdefault(kind, set()).add(answer)
+    return kinds, admitted, problems
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -615,12 +670,44 @@ def main():
         if rule not in covered:
             fail(f"coverage: no accepted example for the top-level rule {rule}")
 
+    # --- coverage: quantify over the evidence kinds -------------------------
+    # Every kind of the `evidence-kind` rule must be listed by the profile of a valid
+    # session AND appear as the `kind` of an evidence object in the witness of a valid
+    # answer whose operation admits it. The kinds and the admitting answers are read
+    # from the schema, so a kind added without examples fails here.
+    kinds, admitted, problems = evidence_census_inputs(rule_bodies(code), members["answer"])
+    for pr in problems:
+        fail(f"coverage: {pr}")
+    if not kinds:
+        fail("coverage: no evidence kind found in seam.cddl (the extraction is blind)")
+    in_profile = {k: [] for k in kinds}
+    in_witness = {k: [] for k in kinds}
+    for p in sorted(accepted):
+        rule, value = by_path[p]["rule"], decoded[p][1]
+        if rule == "session" and isinstance(value, dict):
+            for k in value.get("profile", {}).get("evidence", []):
+                in_profile.setdefault(k, []).append(p)
+        if isinstance(value, dict) and isinstance(value.get("witness"), list):
+            for item in value["witness"]:
+                k = item.get("kind") if isinstance(item, dict) else None
+                if k in in_witness and rule in admitted.get(k, ()):
+                    in_witness[k].append(p)
+    for k in sorted(kinds):
+        if not admitted.get(k):
+            fail(f"coverage: no answer rule admits the evidence kind {k}")
+        if not in_profile[k]:
+            fail(f"coverage: no valid session profile lists the evidence kind {k}")
+        if not in_witness[k]:
+            fail(f"coverage: no valid answer carries a witness of the evidence kind {k} (answers admitting it: {', '.join(sorted(admitted.get(k, ()))) or 'none'})")
+    for k in sorted(kinds):
+        print(f"ok    evidence kind {k:24} in {len(in_profile[k])} session profile(s), {len(in_witness[k])} answer witness(es)")
+
     shutil.rmtree(validator.tmp, ignore_errors=True)
     print(
         f"{counts['accept']} valid accepted, {counts['reject']} invalid rejected, {len(slices)} output slices and "
         f"{len(id_refs)} transaction ids proved, {named} output entries checked against their transactions; "
         f"{len(members['request'])} request, {len(members['answer'])} answer and {len(members['refusal'])} refusal alternatives covered; "
-        f"{len(failures)} failure(s)"
+        f"{len(kinds)} evidence kinds checked; {len(failures)} failure(s)"
     )
     return 1 if failures else 0
 

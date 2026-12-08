@@ -1,0 +1,12 @@
+/ INVALID. Changes the valid example session-layer-zero: lists the era-history kind, defined for later versions, in a profile whose binds-points is false /
+{
+  "session-id": "s-0001",
+  "network": 42,
+  "binding": ["unbound"],
+  "profile": {
+    "version": 1,
+    "binds-points": false,
+    "evidence": ["era-history"],
+    "walks-lineage": false
+  }
+}
