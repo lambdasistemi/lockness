@@ -2,11 +2,11 @@
 
 ## Planning
 
-- [ ] plan-seam-format: record stories, encoding decisions and layout.
+- [x] plan-seam-format: record stories, encoding decisions and layout.
 
 ## Format
 
-- [ ] seam-cddl: the version-one CDDL for session, profile, binding, operation inputs, answers, evidence and refusals.
-- [ ] seam-corpus: valid and invalid examples with manifest and readable renderings.
-- [ ] seam-check: `tools/check-cddl.sh` validating the corpus, run in hosted CI and `just ci`.
-- [ ] seam-corpus-readme: the corpus README.
+- [x] seam-cddl: the version-one CDDL for session, profile, binding, operation inputs, answers, evidence and refusals.
+- [x] seam-corpus: valid and invalid examples with manifest and readable renderings.
+- [x] seam-check: `tools/check-cddl.sh` validating the corpus, run in hosted CI and `just ci`.
+- [x] seam-corpus-readme: the corpus README.
