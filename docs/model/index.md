@@ -16,9 +16,15 @@ A ledger answer can also carry a completeness proof: the object bytes stored und
 
 A ledger answer can also carry an application's transaction history without a proof per transaction. The terminal keeps the relevant transactions, rebuilds the application state from them and accepts the history only when the rebuilt root equals the application root of the state output it verified at the selected point. Two guarantees follow, depending on what that root commits to. For a state commitment, the rebuilt state is the honest state, while the accepted transaction list may differ from the honest one, as when a pair of transactions cancels. For a history commitment, the accepted relevant transactions are also exactly the honest ones. Irrelevant transactions never change the outcome.
 
+The anchor signs one value per block, computed from the address-tree root and the asset-tree root, and a terminal can check a membership answer under it. An honest answer for a key of either tree is accepted with the claim the ledger gives. An answer that offers a forged asset-tree root beside the honest address-tree root is refused at the selected point, even though its leaf checks under the offered root. A combination that binds only one of the two roots lets that forgery through, so the guarantee names the binding as a premise.
+
+Walking history back from a live output, a terminal can learn every transaction that moved a token without a proof for each. The walk checks each served body against its identifier, takes the branch of each link from the index of the output it reached, and refuses a served validity flag that disagrees with that branch. Under the stated premises the transactions it returns are exactly those whose effective outputs carry the token, ending at the mint. A walk that stops where the provider says the history is complete, or accepts a body under an identifier it does not hash to, misses the mint or follows a forged one.
+
+A terminal that keeps a frontier of transaction identifiers and the state derived behind each can stop a new walk at the first item it holds. When the walk to the mints and the walk to the frontier both succeed, under the transaction hash binding and with every cache entry for an item the walk reached built by a walk to the mints, the identifiers walked plus those the cache holds behind the items reached are exactly the identifiers of the full walk to the mints, even when the cache was built by another provider. A point deeper than the security parameter, a variable, stays canonical after any rollback of at most that depth, and after a walk the terminal keeps only the cache entries whose item the walk reached.
+
 Last, the terminal acts. It may build a transaction from a verified claim before any settlement, but it drives an external effect only on a verified claim, with an offer bound to the selected point and the policy's settlement observation holding on its own chain view. Settlement is a guarantee conditional on stated hypotheses about which futures consensus admits, never an unconditional promise. After the selected block is rolled back, the session is abandoned, its reads are refused at the same point, and the effect stays refused. An unverified verdict never drives an effect, and it allows construction only when the policy's action rule admits its reason.
 
-This is an executable project model and simulator. Component implementations, cryptography, deployment and live-chain behavior require separate evidence. Review the model and this page from the same Git revision. Inherited session links retain their published source branch. Ledger source links reference the published ledger model revision, application source links reference the published application model revision, verdict source links reference the published verdict model revision, operating context source links reference the published context model revision, act source links reference the published act model revision, completeness source links reference the published completeness model revision, and history source links reference the published history model revision. Its model bytes must match the reviewed candidate. Acceptance and source publication are separate evidence.
+This is an executable project model and simulator. Component implementations, cryptography, deployment and live-chain behavior require separate evidence. Review the model and this page from the same Git revision. Inherited session links retain their published source branch. Ledger source links reference the published ledger model revision, application source links reference the published application model revision, verdict source links reference the published verdict model revision, operating context source links reference the published context model revision, act source links reference the published act model revision, completeness source links reference the published completeness model revision, and history source links reference the published history model revision. The two-tree membership links reference the published two-tree revision, the lineage links the published lineage revision and the cached frontier links the published frontier revision. Its model bytes must match the reviewed candidate. Acceptance and source publication are separate evidence.
 
 ## Run the scenarios
 
@@ -69,6 +75,27 @@ From the repository root, with Nix flakes enabled:
 ./lean/env lake exe lockness-sim history root-comparison-removed
 ./lean/env lake exe lockness-sim history context-dependent-relevance
 ./lean/env lake exe lockness-sim history cancelling-pair
+./lean/env lake exe lockness-sim two-tree address-member
+./lean/env lake exe lockness-sim two-tree asset-member
+./lean/env lake exe lockness-sim two-tree substituted-tree-root
+./lean/env lake exe lockness-sim two-tree wrong-point
+./lean/env lake exe lockness-sim two-tree one-tree-root
+./lean/env lake exe lockness-sim two-tree unhashed-leaf
+./lean/env lake exe lockness-sim lineage complete
+./lean/env lake exe lockness-sim lineage substituted-body
+./lean/env lake exe lockness-sim lineage stop-on-claim
+./lean/env lake exe lockness-sim lineage invalid-flag
+./lean/env lake exe lockness-sim lineage two-carrying-inputs
+./lean/env lake exe lockness-sim lineage exhausted-fuel
+./lean/env lake exe lockness-sim lineage collateral-return
+./lean/env lake exe lockness-sim lineage flag-disagrees
+./lean/env lake exe lockness-sim lineage index-out-of-range
+./lean/env lake exe lockness-sim frontier frontier-equals-mints
+./lean/env lake exe lockness-sim frontier stop-on-claim
+./lean/env lake exe lockness-sim frontier certain-after-rollback
+./lean/env lake exe lockness-sim frontier probable-reached
+./lean/env lake exe lockness-sim frontier probable-unreached
+./lean/env lake exe lockness-sim frontier keep-unreached
 ./tools/check-model.sh
 ./tools/check-docs.sh
 just ci
@@ -121,8 +148,29 @@ just ci
 | Root comparison removed | The real check refuses the forged history; the variant without the root comparison accepts it, which refutes the unchanged sequence guarantee with every premise held |
 | Context-dependent relevance | With a foreign transaction in front, the real check verifies the honest history; a selector that reads the whole answer refuses it although both histories have the same relevant transactions, which refutes the unchanged tolerance guarantee |
 | Cancelling pair | A history omitting a cancelling pair is verified; its rebuilt state equals the honest state while its transactions differ from the honest ones, so state soundness holds and the sequence premise fails for this fold |
+| Address member | Every output stored under an address key is accepted in the address tree against the combined root, with the claim the ledger gives |
+| Asset member | Every stored key of an output carrying the asset is accepted in the asset tree, with the claim the ledger gives |
+| Substituted tree root | A forged asset-tree root offered beside the honest address-tree root: its leaf checks under the offered root, its combination differs from the accepted root, and the answer is refused with selected-point `evidenceFailure` |
+| Wrong point | An answer for another point with every other field honest is refused at the selected point |
+| One-tree root | Under a combination that binds only the address-tree root, a forged asset answer is accepted with an entry the ledger does not store, and the honest combination refuses the same answer; the statement without the binding premise is refuted |
+| Unhashed leaf | An output whose bytes are the hash of another entry's bytes is accepted when the leaf is checked against the bytes and refused when it is checked against their hash |
+| Complete lineage | The walk returns the transactions whose effective outputs carry the token, newest first, ending at the mint; the irrelevant transaction, the funding transaction and an invalid transaction whose ordinary output never existed are absent |
+| Substituted body | A body that does not hash to the identifier it was served under is refused at the selected point; without the body hash check the walk accepts a forged mint and misses a relevant transfer and the mint |
+| Stop on claim | The provider says the history is complete at the first transfer; the walk goes on to the mint and returns the honest identifiers, where stopping at the claim misses the mint |
+| Invalid flag | A transfer served with the invalid flag, whose collateral input names a forged mint, is refused; the same body served with the valid flag is followed through its transfer input |
+| Two carrying inputs | A body spending two carrying outputs and a body spending none are refused; a transfer with two inputs of which one carries is followed |
+| Exhausted fuel | With one unit of fuel fewer than the chain has links the walk is refused and no prefix is accepted; with enough fuel it accepts the whole history |
+| Collateral return | An invalid transaction that spent the second transfer's output as collateral and created the token in its collateral return is accepted, and its ordinary input is not followed |
+| Flag disagrees | A collateral return served with the valid flag and an ordinary output served with the invalid flag are both refused; the honest flags are accepted |
+| Index out of range | An index past the collateral return, an index past the outputs and a collateral-return index on a valid transaction are each refused at the selected point |
+| Frontier equals mints | The walk to the mints lists the history; the walk to the frontier enters part of it and reaches an item of the frontier, and the identifiers the cache holds behind that item, built by another provider over another chain, complete the same set |
+| Stop on claim at the frontier | The provider says the history is complete at the merge; stopping there hides the merge and the transfer behind it, while the terminal's own frontier does not hold the merge, so its walk continues to the full set |
+| Certain after rollback | With the security parameter two over five points, the certain positions stay canonical after any rollback of at most two to any fork; a position that is not certain is removed by a rollback of two, and a rollback of three removes a certain one |
+| Probable reached | The walk reaches a cached item; its entry is kept and, with the identifiers walked, completes the history |
+| Probable unreached | Entries for the abandoned transfer, never reached, and for an item met on the other branch are dropped with their state, and the known set stays that of the walk |
+| Keep unreached | Keeping every entry puts an identifier of the rolled-back branch in the known set although the walk to the mints does not hold it; reconciliation keeps only the reached entry |
 
-An unexpected scenario outcome exits nonzero. Unknown commands, missing scenario arguments and unknown root, session, ledger, app, verdict, context, effect, completeness or history scenarios exit with usage code 64. Each verdict scenario prints the verdict, accept's own outcome and the selected point; each context scenario also prints the terminal's context, and the two-observation scenarios print their second verdict and accept beside the first. Each effect scenario prints the act outcomes it observes and the selected point. Each completeness scenario prints the acceptance or verdict outcomes it observes and the selected point; its expected entries come from the fixture ledger and key layout, and its expected claims from the honest application content. Each history scenario prints the classification and the selected point. The six scenarios on the history-commitment fixture also print the accepted root beside the provider's root and the checking root taken from the verified state output; the cancelling-pair scenario prints instead the rebuilt state beside the honest state and the accepted transactions beside the honest ones. Expected claims come from the fixtures' honest history, honest datum root and semantics, never from acceptance. These are executable model observations, without a network, ledger provider or signature implementation.
+An unexpected scenario outcome exits nonzero. Unknown commands, missing scenario arguments and unknown root, session, ledger, app, verdict, context, effect, completeness, history, two-tree, lineage or frontier scenarios exit with usage code 64. Each verdict scenario prints the verdict, accept's own outcome and the selected point; each context scenario also prints the terminal's context, and the two-observation scenarios print their second verdict and accept beside the first. Each effect scenario prints the act outcomes it observes and the selected point. Each completeness scenario prints the acceptance or verdict outcomes it observes and the selected point; its expected entries come from the fixture ledger and key layout, and its expected claims from the honest application content. Each history scenario prints the classification and the selected point. The six scenarios on the history-commitment fixture also print the accepted root beside the provider's root and the checking root taken from the verified state output; the cancelling-pair scenario prints instead the rebuilt state beside the honest state and the accepted transactions beside the honest ones. Expected claims come from the fixtures' honest history, honest datum root and semantics, never from acceptance. Each two-tree scenario prints the accepted root with the two tree roots it combines, or the answer's fields and the refusal, and whether the accepted entry is stored in the ledger. Each lineage scenario prints the identifiers it observes beside those the honest chain gives, and each frontier scenario prints the identifiers entered, the items reached and the identifiers known behind them. Expected identifiers come from the fixtures' honest chains and an oracle that reads their bodies and flags, never from a walk. These are executable model observations, without a network, ledger provider or signature implementation.
 
 ## Follow the acceptance boundary
 
@@ -625,11 +673,186 @@ The [history mutation script](https://github.com/lambdasistemi/lockness/blob/bde
 
 The limits are named. Honest history, application semantics and the four hypotheses are parameters; no application fold, cryptographic commitment or transaction encoding is modelled, and the wire encoding of the history answer belongs to issue #17. Under state soundness a history that differs from the honest one but rebuilds the honest state is accepted. A history claim is not consumed by the act step. Application rules must declare their commitment kind, which issue #35 records. The fixtures are finite examples, not application encodings, and the three mutants are not exhaustive mutation coverage.
 
+## Verify membership under the combined root
+
+As a terminal, learn that an output a provider names is stored at the selected point, under a key of the tree you asked about, when the anchor signs only one value for the whole block. That value is computed by `combine` from two tree roots, the address-tree root and the asset-tree root. A provider answers with both tree roots, the output bytes and a leaf witness, and every one of those fields is provider data. The tree and the key are your request, never read from the answer.
+
+The [member verifier](https://github.com/lambdasistemi/lockness/blob/c2085a2c41be57e4115f37a5a3d4dd811abcfc90/lean/Lockness/TwoTree.lean) checks, in this order, that the answer's point is the selected point, that combining its two tree roots gives exactly the independently accepted root, that the output bytes decode to an entry and re-encode to the same bytes, and that the leaf witness shows, under the root of the requested tree only, that the key holds the hash of those output bytes. `acceptMember` runs root acceptance in context first, so a refusal there comes before any check of the answer, and the answer's tree roots never choose the checking root. Every failed check is `evidenceFailure` at the selected point.
+
+```lean
+verifyMember : Policy → TwoTreeScheme → Root → Chainpoint → Tree → IndexKey → MemberAnswer → Except Refusal MemberClaim
+acceptMember : Policy → TwoTreeScheme → List Publication → Chainpoint → Tree → IndexKey → MemberAnswer → Except Refusal MemberClaim
+```
+
+```mermaid
+flowchart TD
+    A[Accepted root signed once per block] -->|compared with| C[Combination of the answer's two tree roots]
+    C -->|requested tree only| T[Root of that tree]
+    T -->|witness shows the key holds the output hash| L[Leaf]
+    L -->|decodes and re-encodes to the same bytes| M[Accepted entry, stored in the ledger only under the proof's premises]
+    C -->|differs from the accepted root| F[Evidence failure at selected point]
+    L -->|fails or does not round trip| F
+```
+
+`combine`, the output hash and the leaf check are three fields of the scheme, and none of them is computed. The model chooses no hash function, tree format or key encoding. That `combine` binds both roots, and that the output hash binds the output bytes, are hypotheses about those fields, not encodings. A stored output may sit under several keys of a tree, so each tree has its own key layout.
+
+The [membership proof](https://github.com/lambdasistemi/lockness/blob/c2085a2c41be57e4115f37a5a3d4dd811abcfc90/lean/Lockness/TwoTreeProofs.lean) states its guarantee over arbitrary policies, schemes, publications, points, requests and answers. Under all the following premises, an accepted claim names the selected point, the honest root, the requested tree and key, and an entry that the ledger stores at the selected point under that key of that tree's layout.
+
+| Explicit premise | What it supplies |
+| --- | --- |
+| `HonestRootCorrespondence` | The independently accepted root equals the honest root at the selected point |
+| `CombinedRootHonest` | The honest root at every point is the combination of that point's honest address-tree root and honest asset-tree root |
+| `CombineBinding` | Equal combinations have equal address-tree roots and equal asset-tree roots; a hypothesis about `combine`, not an encoding |
+| `LeafSound` | A leaf that checks under an honest tree root is an honest leaf |
+| `TreesEndAtStore` | An honest leaf's value is the hash of a stored output's bytes, under a key of that output in that tree's layout |
+| `OutputHashBinding` | The output hash is injective; a hypothesis, not an encoding |
+| `ObjectEncodingFaithful` | The representation is injective on exact entries, as for the ledger step |
+
+| Declaration | Established model guarantee |
+| --- | --- |
+| `accept_member_sound : MemberSoundness acceptMember` | Under the premises above, an accepted claim is at the selected point, under the honest root, for the requested tree and key, and its entry is in the selected point's ledger with that key in its layout for that tree |
+| `verify_member_refusal` | Every refusal of the member verifier is `evidenceFailure` at the selected point |
+| `verify_member_refuses_wrong_point`, `verify_member_refuses_combination`, `verify_member_refuses_undecodable`, `verify_member_refuses_round_trip`, `verify_member_refuses_leaf` | Each failed check refuses, whatever the other fields hold |
+| `accept_member_context_precedence`, `accept_member_refusal_cases` | A refusal of root acceptance in context is acceptance's refusal, ahead of any answer check; every refusal is `noRoot` or `evidenceFailure` at the selected point |
+| `accept_member_checks_under_root` | An accepted claim is the member verifier's result under the root that root acceptance in context returned |
+
+The [fixtures](https://github.com/lambdasistemi/lockness/blob/c2085a2c41be57e4115f37a5a3d4dd811abcfc90/lean/Lockness/Counterexamples/TwoTreeFixtures.lean) store four outputs, two of them carrying the asset, with one address key per output and one asset key per asset held; those keys and the one-byte hash prefix are fixture framing, not proposed encodings. The honest combination frames its two arguments injectively, so it binds both roots. Expected claims are read from the stored ledger and the layouts, never from the verifier. The [refutations](https://github.com/lambdasistemi/lockness/blob/c2085a2c41be57e4115f37a5a3d4dd811abcfc90/lean/Lockness/Counterexamples/TwoTreeRefutation.lean) are parameterized by the operation. One that accepts a forged asset-tree root offered beside the honest address-tree root accepts an output the ledger does not store, and refutes the unchanged statement. One that accepts a leaf checked against the output bytes instead of their hash accepts an output whose bytes are the hash of another entry's bytes. One that takes the root of the requested tree from the address side accepts an address leaf as an asset member. A combination that binds only the address-tree root shows why `CombineBinding` is a premise: under that combination two asset-tree roots share one signed value, and the statement with the binding premise removed is false on a forged asset answer that every other premise admits. The unchanged statement keeps the premise, and that combination does not satisfy it, so the unchanged statement is not refuted.
+
+The [two-tree mutation script](https://github.com/lambdasistemi/lockness/blob/c2085a2c41be57e4115f37a5a3d4dd811abcfc90/lean/checks/two-tree-mutations.sh) edits the production source once per mutant, proves the edit applied, recompiles every dependent, runs a compiled witness against the mutant, and requires the unchanged proof to fail inside its own lines and the named scenario to reject the changed outcome:
+
+| Mutant | Refuted unchanged statement | Proof that fails | Scenario |
+| --- | --- | --- | --- |
+| Combination of the two tree roots never compared with the accepted root | Membership soundness | `accept_member_sound` | substituted-tree-root |
+| Leaf checked against the output bytes, not their hash | Membership soundness | `accept_member_sound` | unhashed-leaf |
+| Root of the requested tree always the address-tree root | Membership soundness | `accept_member_sound` | asset-member |
+
+| Choice | Alternative | Why |
+| --- | --- | --- |
+| The anchor signs one combined value per block | A root for each tree | One signed value answers both address and asset questions; see [the seam design](../design/seam.md) |
+| The combination is compared with the accepted root before any leaf check | Check the leaf under whatever root the answer offers | A leaf that checks under an offered root says nothing about the signed value |
+| The tree and key come from the terminal's request | Read them from the answer | A provider could answer for another tree or key than the one asked |
+| The leaf holds the hash of the output bytes | Hold the output bytes | The leaf check and the decoded output must name the same bytes, and the unhashed mutant shows what is lost |
+| Combination and output hash are abstract, with binding hypotheses | Fix a concrete hash and tree format | No encoding is chosen here, and each premise names what a scheme must give |
+
+The limits are named. Membership says an output is stored under a key of a tree, not that no other output carries the asset; that is the [completeness section](#check-completeness-proofs). No hash, tree, leaf witness or key encoding is implemented, and the fixtures are finite examples. A member claim has no verdict arm and is not consumed by the act step, and the answer's wire form is not modelled.
+
+## Check lineage completeness
+
+As a terminal, learn every transaction that moved a token, from an output you have verified live at the selected point back to its mint, from an archive you do not trust and without a proof for each transaction. The reasoning behind the walk is in the lineage section of the seam design, [history without evidence](../design/seam.md#history-without-evidence-lineage-walks). This section states what the model proves about it.
+
+The archive is an arbitrary function from a transaction identifier to the body bytes and a validity flag, both as the provider serves them. Neither is evidence by itself. The [lineage walk](https://github.com/lambdasistemi/lockness/blob/31c1f769ae95d9db868bdb1ff4ccb4a6a1035715/lean/Lockness/Lineage.lean) checks every link: the archive serves the identifier, the served body hashes to it, and the body decodes. The index of the output the walk reached then selects the branch. An index inside the body's outputs is the ordinary branch: a valid transaction, followed through its inputs. The index just after the outputs is the collateral-return branch: an invalid transaction, which spent only its collateral inputs, created only its collateral return and minted nothing, followed through its collateral inputs. Any other index is refused. The served validity flag is provider data, and it must agree with the branch the index selects; a flag that disagrees is refused, never trusted. At a valid transaction that mints the token the walk stops. Elsewhere the walk screens the transaction's effective inputs: each input is checked as a reference, and one whose check fails or whose output does not carry the token is simply not a candidate. Exactly one candidate must remain, and the walk follows it.
+
+```lean
+walkLineage : LineageScheme → Archive → Nat → Chainpoint → OutRef → Except Refusal (List Bytes)
+```
+
+For the reference being walked, the start or the single candidate followed, every failed check refuses: a withheld, unhashed or undecodable body, a flag that disagrees with the branch, an index outside the outputs and the collateral return, or an output that does not carry the token. Inputs screened as candidates are treated differently: an input whose check fails is dropped from the candidates, and the walk can still succeed on the one that remains. A walk with zero or several candidates refuses, and so does exhausted fuel, one unit per link checked. Every refusal is `evidenceFailure` at the selected point, and the walk never returns a partial list. The identifier hash, the body decoding and the test that an output carries the token are three fields of the scheme, not computed.
+
+The [lineage proof](https://github.com/lambdasistemi/lockness/blob/31c1f769ae95d9db868bdb1ff4ccb4a6a1035715/lean/Lockness/LineageProofs.lean) holds for every scheme, archive, fuel, point and start under these premises. The honest chain is a parameter: every transaction's body bytes in chain order with the ledger's validity flag, invalid ones included. It is never fetched from the provider.
+
+| Explicit premise | What it supplies |
+| --- | --- |
+| `TxHashBinding` | The transaction hash is injective |
+| `HonestDecodes` | Every honest transaction's bytes decode |
+| `InputsEarlier` | What a transaction spends, its ordinary inputs when valid and its collateral inputs when invalid, is an output created by an earlier transaction, an ordinary output or a collateral return by that transaction's flag |
+| `SpentOnce` | No output reference is spent by two different transactions |
+| `OneCarrier` | A transaction creates at most one output carrying the token; one that creates it either takes effect as the mint and spends no carrying output, or spends exactly one |
+| `MintedOnce` | Exactly one valid transaction mints the token |
+| `LiveStart` | The start is an output created carrying the token and spent by no transaction |
+
+| Declaration | Established model guarantee |
+| --- | --- |
+| `walk_lineage_complete : LineageCompleteness walkLineage` | Under the premises, a successful walk returns exactly the identifiers of the honest transactions whose effective outputs include the token, valid or not, the last of them is the mint, and no identifier repeats |
+
+A relevant transaction is one whose effective outputs include the token: its ordinary outputs when valid, its collateral return when invalid. An invalid transaction whose ordinary output would have carried the token never created it, so it is not relevant. The supporting lemmas follow a walk's trail step by step and are listed in the proof file.
+
+The [fixtures](https://github.com/lambdasistemi/lockness/blob/31c1f769ae95d9db868bdb1ff4ccb4a6a1035715/lean/Lockness/Counterexamples/LineageFixtures.lean) hold a funding transaction, the mint, two transfers, an irrelevant transaction, a second transfer with two inputs of which one carries, an invalid transaction that creates nothing, an invalid transaction that moves the token through its collateral return, and the live third transfer. Their encodings are fixture framing, not proposed ones. Expected identifiers are read from the honest chain alone, never from the walk. The [refutations](https://github.com/lambdasistemi/lockness/blob/31c1f769ae95d9db868bdb1ff4ccb4a6a1035715/lean/Lockness/Counterexamples/LineageRefutation.lean) are parameterized by the operation: a walk that accepts a list missing the mint, or one containing a transaction that outputs no token, is not complete for a chain the premises describe. Six variants of the real walk, each with one edit, accept such a list on a provider that departs from the honest archive, and refute the unchanged statement: no body hash check, stopping where the provider says the history is complete, no check that the followed output carries the token, accepting the prefix when fuel runs out, letting the served flag alone pick the branch, and following the ordinary inputs of a collateral return.
+
+The [lineage mutation script](https://github.com/lambdasistemi/lockness/blob/31c1f769ae95d9db868bdb1ff4ccb4a6a1035715/lean/checks/lineage-mutations.sh) edits the production walk once per mutant, proves the edit applied, recompiles the dependents, runs a compiled witness, and requires the unchanged proof to fail inside its own lines and the named scenario to reject the changed outcome. It also records one mutant that survives:
+
+| Mutant | Proof that fails | Scenario |
+| --- | --- | --- |
+| Served body accepted under any identifier | `walk_lineage_complete` | substituted-body |
+| Walk stops where the provider says the history is complete | `walk_lineage_complete` | stop-on-claim |
+| Followed output not required to carry the token | `walk_lineage_complete` | two-carrying-inputs |
+| Exhausted fuel accepts the prefix gathered so far | `walk_lineage_complete` | exhausted-fuel |
+| Served flag not checked against the branch the index selects | `walk_lineage_complete` | flag-disagrees |
+| Ordinary inputs followed for a collateral return | `walk_lineage_complete` | collateral-return |
+| Several carrying inputs followed through the first, not refused | none: the unchanged proof still verifies | two-carrying-inputs |
+
+The surviving mutant follows the first candidate when several remain, where the real walk refuses. The unchanged proof still verifies, because the premises require the carrying inputs of a transaction to be one distinct carrying reference: with several candidates, any that are served are that same reference, so following the first still returns the honest history. The statement constrains what an accepted walk returns, and the refusal only decides whether the walk is accepted. The two-carrying-inputs scenario is the only observer of that check; it rejects the changed outcome. The flag-agreement check is not a survivor: the walk follows the inputs of the served flag, so the proof needs it.
+
+| Choice | Alternative | Why |
+| --- | --- | --- |
+| The output index decides the branch and the served flag must agree | Trust the served flag | The flag is not covered by the body hash; a provider alone would pick which inputs the walk follows |
+| Stop only at a mint | Stop where the provider says the history is complete | A provider's claim proves nothing; the stop-on-claim mutant misses the mint |
+| Exhausted fuel refuses | Return the identifiers gathered so far | A prefix is not the history the terminal asked for |
+| Zero or several candidate inputs refuse | Follow the first candidate | The honest chain has one distinct carrying reference, so more than one candidate, or none, is wrong material; following the first is the surviving mutant |
+| Invalid transactions are walked through their collateral return | Skip invalid transactions | A collateral return can carry the token, and skipping it would miss a relevant transaction |
+
+The limits are named. The honest chain, the transaction hash binding and the three premises on the chain's shape are parameters; no hash, body decoding or archive is implemented. The result is a list of identifiers, not evidence about each transaction beyond its hash. How incomplete archive coverage is reported stays open, as in [chainpoint sessions](../design/chainpoints.md#open-questions); the walk only refuses at the selected point when a transaction it needs is not served. A history walk from a cached state is the [cached frontier](#check-the-cached-frontier).
+
+## Check the cached frontier
+
+As a terminal that reads history again and again, keep a small frontier of transaction identifiers and the state derived behind each, so that a new walk stops at the first item you hold instead of walking to the mint. A provider's statement that you are up to date must never end a walk.
+
+A frontier item is a transaction identifier with the branch the terminal verified it on, the ordinary branch for a valid transaction followed through its inputs and the collateral branch for an invalid one followed through its collateral inputs. The branch is part of the item because the same identifier met through another output index is followed through other inputs: a transaction can be valid on one branch of the chain and invalid on another.
+
+The [frontier walk](https://github.com/lambdasistemi/lockness/blob/be50579f8e3eb619c0e5627ca66a0aae0a254db1/lean/Lockness/Frontier.lean) follows every carrying input of every checked link, from one or several start references, so splits and merges are walked. Every reference the walk takes up is a checked link by the lineage section's rules: the identifier is served, the body hashes to it and decodes, the output index selects the branch, and the served flag agrees with that branch, for every reference, whether or not its output carries the token. A failed check or exhausted fuel refuses at the selected point, and a start must carry the token. At a carrying reference the walk records a frontier item, the same identifier on the same branch, without entering it; or enters a valid minting transaction without following its inputs; or else enters the transaction and takes up all its effective inputs. An input whose output does not carry the token passes its link check and is not followed. A path therefore ends at a reached frontier item, at a mint, at a transaction with no effective inputs, or at inputs that do not carry the token. The walk does not itself require a non-minting transaction to have a carrying input, and the equivalence does not depend on it. Nothing a provider serves or claims makes the walk stop. The walk to the mints has no frontier, so there a path ends at a mint, at a transaction with no effective inputs, or at inputs that do not carry the token.
+
+```mermaid
+flowchart TD
+    R[Reference met] -->|served, hashes, decodes, flag agrees with the index| C[Carrying reference]
+    R -->|any link check fails or fuel runs out| F[Evidence failure at selected point]
+    C -->|id and branch on the terminal's frontier| X[Reached, not entered]
+    C -->|valid mint| M[Entered, inputs not followed]
+    C -->|otherwise| E[Entered, all effective inputs taken up; the path ends if there are none or none carries the token]
+```
+
+```lean
+walkToMints : LineageScheme → Archive → Nat → Chainpoint → List OutRef → Except Refusal GraphWalk
+walkToFrontier : LineageScheme → Archive → Nat → Chainpoint → List FrontierItem → List OutRef → Except Refusal GraphWalk
+reconcile : Cache → GraphWalk → Cache
+```
+
+The cache holds each frontier item with the state derived behind it; in the model the state is the identifiers the walk to the mints from that item produced. After a frontier walk the terminal knows the identifiers it walked and, behind each item the walk reached, the identifiers its cache holds.
+
+The [frontier proofs](https://github.com/lambdasistemi/lockness/blob/be50579f8e3eb619c0e5627ca66a0aae0a254db1/lean/Lockness/FrontierProofs.lean) hold for every scheme, archive, fuel, point, cache and starts. The equivalence has these premises: the transaction hash binding; the walk to the mints and the walk to the frontier both succeed, with fuel for each; and every cache entry for an item the walk reached was built by a walk to the mints from that item's identifier on that item's branch, over an archive that may be another provider's. Entries for items the walk did not reach may be stale or from another branch. The security parameter `k` is a variable, never a number the model fixes.
+
+| Declaration | Established model guarantee |
+| --- | --- |
+| `frontier_walk_equivalence : FrontierWalkEquivalence walkToFrontier` | Under the transaction hash binding, when the walk to the mints and the walk to the frontier both succeed and every cache entry for a reached item was built by a walk to the mints, an identifier is walked by the walk to the mints exactly when it is among the identifiers the frontier walk entered and the identifiers the cache holds behind each item it reached |
+| `certain_survives_rollback` | A point at position `i` of the canonical branch with `i + k` below the branch's length, `k` any security parameter, stays canonical after a rollback of any depth up to `k` to any fork |
+| `certain_item_survives_rollback` | A cached item whose block point is such a point keeps a block point that stays canonical after the same rollback |
+| `probable_reconciliation : ProbableReconciliation reconcile` | Under the same hypotheses, every entry reconciliation keeps is for an item the walk reached, and an identifier is walked by the walk to the mints exactly when it is walked by the frontier walk or held behind a kept entry |
+| `reconcile_keeps_exactly_reached` | Reconciliation keeps exactly the entries whose item the walk reached; the others are dropped with their state |
+
+The [fixtures](https://github.com/lambdasistemi/lockness/blob/be50579f8e3eb619c0e5627ca66a0aae0a254db1/lean/Lockness/Counterexamples/FrontierFixtures.lean) hold a split, a merge that also spends a funding output, two live transfers, a transfer of the rolled-back branch, a transaction valid on one branch and invalid on the other, and a forged mint. The cache was built over the chain before a rollback, by a session whose provider may differ from the current one. Expected identifiers come from the chains and an oracle that reads their bodies and flags, never from the walks. The [refutations](https://github.com/lambdasistemi/lockness/blob/be50579f8e3eb619c0e5627ca66a0aae0a254db1/lean/Lockness/Counterexamples/FrontierRefutation.lean) are parameterized by the operation. A walk that stops where the provider says the history is complete hides the merge and the left transfer behind it. A walk whose stop is read from what the provider serves stops at both starts and knows nothing behind them. A walk that accepts a forged mint under the merge's identifier, which the real link check refuses, misses an identifier the honest cache holds. Keeping an entry the walk did not reach puts an identifier of the rolled-back branch in the known set. A certain bound weakened to `i` below the length counts the newest point of a short branch as certain, and a rollback of one point removes it. One theorem shows that the cache premise asks only for reached entries: the archive that built the cache no longer serves the abandoned transfer, the whole cache was not built there, and the guarantee still applies.
+
+The [frontier mutation script](https://github.com/lambdasistemi/lockness/blob/be50579f8e3eb619c0e5627ca66a0aae0a254db1/lean/checks/frontier-mutations.sh) edits the frontier source, or the lineage source whose link check the frontier walk shares, once per mutant, proves the edit applied, recompiles the dependents, runs a compiled witness, and requires the unchanged proof to fail inside its own lines and the named scenario to reject the changed outcome:
+
+| Mutant | Proof that fails | Scenario |
+| --- | --- | --- |
+| Stop read from what the provider serves, not from the terminal's frontier | `frontier_walk_equivalence` | frontier-equals-mints |
+| Body hash check removed from the shared link check | `frontier_walk_equivalence` | frontier-equals-mints |
+| Reconciliation keeps every entry, reached or not | `probable_reconciliation` | probable-reached |
+| Certain bound weakened from `i + k` below the length to `i` below the length | `certain_survives_rollback` | certain-after-rollback |
+
+| Choice | Alternative | Why |
+| --- | --- | --- |
+| An item is an identifier with its branch | The identifier alone | The same identifier met on the other branch is followed through other inputs |
+| Only the terminal's own frontier makes the walk stop early | Stop where the provider says the history is complete | A provider could hide every transaction behind its claim |
+| The cache premise covers only the entries of reached items | Require the whole cache to have been built over the current archive | Entries of a rolled-back branch are expected to be stale, and they are never read |
+| Reconciliation keeps only reached entries | Keep every entry and sort it out later | State from the rolled-back branch would combine with state from the current one |
+| The security parameter is a variable | Fix a depth in the model | Cardano's settlement is probabilistic; the statement holds for every `k` |
+
+The limits are named. The cache holds identifiers behind each item, not application state, and the block point of an item is an input to the certainty statement, never derived. Not yet modelled: suffix history from a cached state, a walk that starts from a cached item and extends to the new tip; the rollback of a cached item decided by a membership query, where the model decides by depth and by whether the walk reached the item; and anchor windows per fork, the first part of issue #41, which stays open. The wire form of a rollback notice belongs to issue #17.
+
 ## Assess the evidence
 
 `check-model` builds every model module, inventories every stored theorem including private proofs, and reports its axiom dependencies. It permits only Lean's standard `propext`, `Classical.choice` and `Quot.sound`; holes and custom escape axioms fail. Lean checks anonymous examples during compilation but does not retain them in the declaration inventory: strict compiler warnings and a source hole policy reject their holes. Deliberate named and anonymous `sorry`, `admit` and unused custom-axiom controls must reach the relevant rejection, rather than fail because a tool or import is missing.
 
-The gate executes the root, session, ledger, application, verdict, context, effect, completeness and history scenarios, runs the permanent lifecycle check, and compiles the root, session, ledger, application, verdict, context, act, completeness and history counterexamples. It also records the types and axiom dependencies of every stored named model declaration, rather than selecting only the main proofs. Ledger tests cover each network/slot/hash mismatch, decode and byte-binding failures, witness/asset/schema/datum refusals, ignored provider roots and jointly inhabited acceptance premises. In temporary build directories it removes the production trust filter, compiles the mutated definition, proves the unchanged universal safety statement false, and separately retains the failed unchanged proof output. It also checks compiled changed outcomes and proof rejection for observation, point/root binding, nonempty endorsement, agreement and refusal-point faults. The untrusted-key simulator must reject the unexpected result of the production subset mutation. This is a finite collection of negative controls, not a claim of exhaustive mutation coverage.
+The gate executes the root, session, ledger, application, verdict, context, effect, completeness, history, two-tree, lineage and frontier scenarios, runs the permanent lifecycle check, and compiles the root, session, ledger, application, verdict, context, act, completeness, history, two-tree, lineage and frontier counterexamples. It also records the types and axiom dependencies of every stored named model declaration, rather than selecting only the main proofs. Ledger tests cover each network/slot/hash mismatch, decode and byte-binding failures, witness/asset/schema/datum refusals, ignored provider roots and jointly inhabited acceptance premises. In temporary build directories it removes the production trust filter, compiles the mutated definition, proves the unchanged universal safety statement false, and separately retains the failed unchanged proof output. It also checks compiled changed outcomes and proof rejection for observation, point/root binding, nonempty endorsement, agreement and refusal-point faults. The untrusted-key simulator must reject the unexpected result of the production subset mutation. This is a finite collection of negative controls, not a claim of exhaustive mutation coverage.
 
 The session control copies the actual production acquisition definition into an isolated build directory, removes only its point-equality guard, then recompiles the session counterexample module and session simulator against that mutated module. The existing unchanged root dependencies are copied as compiled inputs; this control does not rebuild the full dependent closure. The compiled mutant executes newer-point acceptance and constructively refutes the unchanged `NoSubstitution` proposition. The exact unchanged `acquire_no_substitution` proof then fails at its point-equality conclusion, and the real newer-point simulator rejects the changed outcome. The general refutation helper applies to any operation with that acceptance witness, rather than only a separate fake acquisition copy.
 
@@ -645,16 +868,18 @@ The [completeness tests](https://github.com/lambdasistemi/lockness/blob/d3c37999
 
 The [history tests](https://github.com/lambdasistemi/lockness/blob/bdeb31299f59779114208b90e8a81de4b3988045/lean/Lockness/Tests/History.lean) restate every history definition and guarantee in full, prove that the counterexamples' composition with the real check is the real acceptance, and evaluate honest acceptance on both fixtures through both routes together with every premise, and the outcome of an empty history, a history with only a foreign transaction, changed order, duplicated items, a changed transaction or spent output, a wrong point, a misbound or wrongly witnessed session, no root, no provider, no verifier, an unbound session and an answer with neither a witness nor a completeness answer. The [history mutation script](https://github.com/lambdasistemi/lockness/blob/bdeb31299f59779114208b90e8a81de4b3988045/lean/checks/history-mutations.sh) is described in the history section above.
 
+The [two-tree tests](https://github.com/lambdasistemi/lockness/blob/c2085a2c41be57e4115f37a5a3d4dd811abcfc90/lean/Lockness/Tests/TwoTree.lean) restate every two-tree definition and guarantee in full, accept every stored key of every stored output in its tree with the claim read from the ledger and the layout, inhabit every premise together and apply the theorem to an accepted member of each tree, and evaluate each refusal at the selected point, including a decoder that names the wrong entry for a leaf that checks. The [lineage tests](https://github.com/lambdasistemi/lockness/blob/31c1f769ae95d9db868bdb1ff4ccb4a6a1035715/lean/Lockness/Tests/Lineage.lean) restate the walk and every premise in full, read the expected identifiers from the honest chain and pin them by hand, and evaluate one refusal for each link check, each branch rule, a withheld input, several carrying inputs and exhausted fuel, and the variants of the walk that each accept a result missing a relevant transaction. The [frontier tests](https://github.com/lambdasistemi/lockness/blob/be50579f8e3eb619c0e5627ca66a0aae0a254db1/lean/Lockness/Tests/Frontier.lean) restate every definition and statement in full, inhabit every premise on a fixture whose cache has one reached and two unreached items and whose archives differ, take the expected identifiers from an oracle over the chains, and evaluate what is entered and what is reached, the branch of an item, every refusal at the selected point, and the fuel bound over every link checked. The three mutation scripts are described in the sections above; the lineage script records its one survivor with its reason.
+
 Run `./lean/env lake env lean Lockness/Tests/Session.lean` or `./lean/env lake env lean Lockness/Counterexamples/SessionMutation.lean` for session checks and the [generic refutation](https://github.com/lambdasistemi/lockness/blob/feat/7-session-acquisition/lean/Lockness/Counterexamples/SessionMutation.lean). Run `./lean/env lake env lean Lockness/Counterexamples/SubsetMutation.lean` to inspect the constructive counterexample independently. Record `git rev-parse HEAD` alongside command output when assessing a candidate. CI invokes the same model and documentation commands; the source workflow alone is not evidence that remote CI has passed.
 
 | Evidence layer | Limit |
 | --- | --- |
 | Design | Records the project trust boundary and open contracts |
-| Model and simulator | Kernel-checked properties of this root, session, ledger, application, verdict, operating context, act, completeness and history model and concrete executable paths |
+| Model and simulator | Kernel-checked properties of this root, session, ledger, application, verdict, operating context, act, completeness, history, two-tree membership, lineage and cached frontier model and concrete executable paths |
 | Documentation checks | Presentation, speech freshness and strict site construction |
 | Independent acceptance and remote CI | Require revision-bound review and actual successful workflow results |
 | Component implementation, deployment and live chain | Not established by this model |
 
-The Lean kernel remains part of the trust base. Observation soundness and honest-root correspondence are external assumptions. The executable guard and statement share the definition of a qualifying candidate; the mutation checks preserve that statement while altering execution, and do not independently prove specification fidelity. Concrete ledger witness construction, application proof formats and validators, the derivation of the chain view from accepted anchor publications, a settlement depth, a completeness proof format, key encoding and listing bound, application folds, history commitments and the history answer's encoding, freshness, and lease and retention policy remain later work. Ledger soundness additionally assumes honest commitment correspondence, witness and interpretation soundness, faithful representation and OneShot; application soundness adds `AppSound` and faithful nesting, invariance adds `AppFunctional`, context soundness adds `MessageBinding`, settlement adds continued ancestry and the consensus model, and completeness soundness assumes `CompletenessSound`, faithful representation and, for the state output, `AssetKeyLayout` with the asset and datum observation premises in place of witness soundness and OneShot. History state soundness adds `FoldDeterministic`, `HistoryCommitted` and `StateRootCollisionResistant` to the premises of either state-output route, and history sequence soundness `HistoryCommitmentInjective` in place of the last. No model proof establishes these for a deployed system, and no implementation of a terminal, builder or proof checker is evidenced by this model. Consume model and documentation by reviewed revision; a tagged binary distribution pipeline remains future implementation work.
+The Lean kernel remains part of the trust base. Observation soundness and honest-root correspondence are external assumptions. The executable guard and statement share the definition of a qualifying candidate; the mutation checks preserve that statement while altering execution, and do not independently prove specification fidelity. Concrete ledger witness construction, application proof formats and validators, the derivation of the chain view from accepted anchor publications, a settlement depth, a completeness proof format, key encoding and listing bound, application folds, history commitments and the history answer's encoding, the tree hash, combination and leaf encodings, archive coverage reporting, suffix history from a cached state, rollback of a cached item by a membership query, anchor windows per fork, freshness, and lease and retention policy remain later work. Ledger soundness additionally assumes honest commitment correspondence, witness and interpretation soundness, faithful representation and OneShot; application soundness adds `AppSound` and faithful nesting, invariance adds `AppFunctional`, context soundness adds `MessageBinding`, settlement adds continued ancestry and the consensus model, and completeness soundness assumes `CompletenessSound`, faithful representation and, for the state output, `AssetKeyLayout` with the asset and datum observation premises in place of witness soundness and OneShot. History state soundness adds `FoldDeterministic`, `HistoryCommitted` and `StateRootCollisionResistant` to the premises of either state-output route, and history sequence soundness `HistoryCommitmentInjective` in place of the last. Two-tree membership soundness adds `CombinedRootHonest`, `CombineBinding`, `LeafSound`, `TreesEndAtStore` and `OutputHashBinding`; lineage completeness assumes the transaction hash binding and the chain-shape premises on the honest chain; the cached frontier equivalence assumes the transaction hash binding, that both walks succeed, and that every cache entry for a reached item was built by a walk to the mints. No model proof establishes these for a deployed system, and no implementation of a terminal, builder or proof checker is evidenced by this model. Consume model and documentation by reviewed revision; a tagged binary distribution pipeline remains future implementation work.
 
 Continue to [design decisions and remaining guarantees](../design/decisions.md) and the [project architecture](../architecture/system.md).
