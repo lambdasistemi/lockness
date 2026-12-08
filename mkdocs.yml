@@ -18,6 +18,7 @@ nav:
       - Concepts: concepts.md
       - Architecture and proofs: architecture/system.md
       - Chainpoint sessions: design/chainpoints.md
+      - The chain-reading seam: design/seam.md
   - Explore the projects:
       - CSMT-UTXO, MPFS and Singular: projects.md
       - Decisions and evidence: design/decisions.md

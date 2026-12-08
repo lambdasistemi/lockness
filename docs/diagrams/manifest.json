@@ -58,6 +58,12 @@
       "alt": "A retained session supports repeated reads; expiry and missing views refuse, release closes it, and a session whose selected block is rolled back is abandoned with further reads refused at the same point."
     },
     {
+      "name": "seam",
+      "source": "seam.mmd",
+      "image": "seam.png",
+      "alt": "Applications reach providers through the seam in Haskell; providers answer in the Lockness data format; the terminal combines each answer with roots from anchors and classifies it as verified, unverified or refused."
+    },
+    {
       "name": "root-chain",
       "source": "root-chain.mmd",
       "image": "root-chain.png",
@@ -87,6 +93,7 @@
     "../../docs/index.md",
     "../../docs/architecture/system.md",
     "../../docs/design/chainpoints.md",
+    "../../docs/design/seam.md",
     "../../docs/design/decisions.md",
     "../../docs/design/trust-and-availability.md",
     "../../docs/roadmap.md",

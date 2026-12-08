@@ -201,6 +201,16 @@
       "pause": 400
     }
   ],
+  "the-chain-reading-seam": [
+    {
+      "text": "The chain-reading seam.",
+      "pause": 500
+    },
+    {
+      "text": "As an application developer, I write my chain reads once against the seam's operations and choose the provider when I open a session: a layer-zero provider whose answers stay unverified, or a Lockness ledger provider whose answers are checked against an anchor root I accept. My application code does not change, and no answer is reported as verified without its evidence. The seam is a set of operations and one data format, both owned by Lockness; applications consume them through haskell-lockness and every provider serves the same format. The seam page defines the operations, the session rules, the evidence of version one and the reconciliation with Singular's interface.",
+      "pause": 400
+    }
+  ],
   "claims-and-evidence-boundaries": [
     {
       "text": "Claims and evidence boundaries.",
@@ -208,6 +218,10 @@
     },
     {
       "text": "Terminals verify data against independently accepted ledger roots: Executable root acceptance, session, ledger, application verification, verdict, operating context, act, completeness and history model with explicit verification and correspondence hypotheses; no full-system verifier or end-to-end deployment. Terminals accept application claims only through checked nested roots: The model proves claim soundness for the whole fold under honest-root correspondence, the ledger premises, application proof soundness and faithful nesting, and provider invariance under the same root, ledger and application proof premises plus functional application content; without functional content two builders can yield different accepted claims; no proof format, validator or implemented terminal. Terminals act only inside their declared operating context: The model proves that every accepted or verified claim is on the context network under an accepted scheme, that a mismatch is refused and never unverified with a verifier configured, and that appended foreign publications change nothing; context soundness assumes message binding; compiled mutants without the network guard or the scheme guard verify an out-of-context claim and refute the unchanged context soundness; one without the verdict's context branch reports an out-of-context unbound offer as unverified and breaks the never-unverified proof; removing the binding premise yields a statement that is false on the real verdict, while the unchanged statement rejects that counterexample, and no executable changes; no concrete network identifier, message encoding or implemented terminal. Terminals never present unverified data as verified: The model proves no promotion without hypotheses and soundness and provider invariance of verified claims under the acceptance premises; a compiled absent-witness mutant refutes both; no implemented terminal, verifier or witness format. Terminals drive external effects only from verified, settled facts: The model proves that an effect needs a verified claim at the selected point, an offer bound to that point and the settlement observation, that an effect on unverified data is always refused, and, under continued ancestry and the consensus premise, that the selected point stays canonical in every admitted future; a compiled mutant without the settlement guard authorizes an effect at an unsettled point and refutes the unchanged settlement stability through an admitted rollback; mutants allowing an unverified effect, removing the binding check or ignoring the action rule each break the unchanged proofs that constrain them and a scenario; removing the consensus premise yields a statement that is false on the real act step, while the unchanged statement rejects that counterexample, and no executable changes; no chain-view derivation, settlement depth or implemented terminal. Own anchors preserve trust independence; institutional publications reduce local infrastructure: These are trust and operating choices, not measured price rankings; no institution is claimed to participate today. Providers compete on computation and availability: No interoperable provider market or globally optimal pricing demonstrated. CSMT-UTXO supplies existing commitment machinery: Retained views, history coverage, leases and publication contracts require additional work; see existing projects. Ledger proofs authenticate their stated claims at a chainpoint: The ledger model proves unique-output/datum-root soundness under separate honest-root, witness, encoding, asset/datum and OneShot premises; membership alone does not establish uniqueness, completeness, canonicality or settlement. Terminals learn every entry under a prefix, and a unique state output without trusting the minting policy: The model proves that an accepted all-entries claim lists exactly the selected point's ledger entries under the requested prefix, under honest-root correspondence, CompletenessSound and faithful encoding; and that an accepted state output is the only output carrying the asset, with no OneShot premise, under CompletenessSound, AssetKeyLayout, faithful encoding, sound asset and datum observations and an honest accepted root, when a completeness answer is present or the policy requires one; with a verifier configured and a session bound to the selected point, an answer carrying a completeness answer is never unverified; compiled mutants that drop the completeness check, take the prefix from the answer, check under the provider root, drop the ledger completeness check, ignore the requirement or revert the classification each break the proofs the gate names and a scenario; removing CompletenessSound yields a statement that is false on the real acceptance; all-entries claims have no verdict arm, and no proof format, key encoding, listing bound or implemented index. Terminals accept transaction history without per-transaction proofs: The model proves, for every provider, that an accepted history rebuilds the honest committed state at the selected point under the state-output premises of either route, fold fidelity to an independent semantics, honest-history commitment and reachable-state root collision resistance, with no conclusion about the transaction list; and that the accepted relevant transactions are exactly the honest ones when the root is injective on histories instead; irrelevant transactions never change the outcome, with no premise; compiled mutants that remove the root comparison, read relevance from the whole answer or compare only the root's scheme each refute the guarantee they target and break its proof and a scenario; no application fold, commitment scheme, history encoding or implemented terminal. Application services can reconstruct state and build proofs: Transaction-CBOR replay and dependency coverage still need application-specific evidence.",
+      "pause": 400
+    },
+    {
+      "text": "Applications read the chain through one seam whatever the provider: A design record and a data format with a validated example corpus (issue #46); no Haskell seam, provider or transport delivered, and no model of the seam's operations.",
       "pause": 400
     }
   ],
@@ -267,6 +281,18 @@
     {
       "text": "Settlement is modelled only as a guarantee conditional on continued ancestry and an abstract consensus model. How a light terminal derives its chain view from accepted anchor publications is an open contract owned by issue #17 and the implementation milestones, and no settlement depth or anchor count is chosen. Signatures or same-point anchor agreement alone do not establish settlement.",
       "pause": 300
+    },
+    {
+      "text": "The seam hands three items to issue #35: a per-epoch protocol-parameters commitment, an era-history commitment beside it, and asset-prefix completeness for cardano-keri's uniqueness and absence of a checkpoint, with the key layout of lambdasistemi/cardano-utxo-csmt#242. Issue #35 has not recorded them yet.",
+      "pause": 300
+    },
+    {
+      "text": "The transport that carries the seam's operations (issue #14) is not defined, and the proof bytes' format belongs to the index implementation.",
+      "pause": 300
+    },
+    {
+      "text": "The seam's operations have no Lean model: sessions, answers and refusals are specified in a data format and a design page, not proved.",
+      "pause": 300
     }
   ],
   "evidence-available-today": [
@@ -293,6 +319,6 @@
   ],
   "_source": {
     "file": "decisions.md",
-    "sha256": "7bd0d6ef9e25c9b2fe6a76d700f602ae6adeb0cf824704de186102e83f7729bd"
+    "sha256": "9b3422784ccfed2bdb3370f78ad1ef2f47f44eb0fcd8c3b8480da4cefdd22f60"
   }
 }
