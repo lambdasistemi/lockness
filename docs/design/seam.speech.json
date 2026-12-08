@@ -183,11 +183,11 @@
       "pause": 500
     },
     {
-      "text": "Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, a body names its inputs by identifier, and a later transaction that took effect proves its inputs existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction.",
+      "text": "Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, and a body names its inputs by identifier. A valid transaction spends its ordinary inputs, so a valid transaction that took effect proves they existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction.",
       "pause": 400
     },
     {
-      "text": "The identifier authenticates the body and nothing else. The validity flag is served beside the body and is not covered by the hash, so a body that matches its identifier says nothing about whether the transaction took effect. What establishes that a link took effect is the ledger state: an output proven live at the selected point existed, and so did every output spent by a later transaction in the walk, so the transaction that created each of them took effect. The served validity flag is material the client checks against that inference. It is never evidence by itself.",
+      "text": "The identifier authenticates the body and nothing else. The validity flag is served beside the body and is not covered by the hash, so a body that matches its identifier says nothing about whether the transaction took effect. What establishes the branch is the index of the output the walk reached, an output proven live at the selected point or spent by a later transaction in the walk. An output at an index below the body's output count exists only if the transaction was valid: the walk follows its ordinary inputs, and the served validity flag must be true. An output at the collateral-return index, equal to the body's output count, exists only if the transaction was invalid: the transaction consumed its collateral inputs and created the return, leaving its ordinary inputs unspent, so the walk follows its collateral inputs, and the served flag must be false. Any other case is outside the proof route. A served flag that disagrees with the branch the index decides is refused as material, never trusted. The flag is never evidence by itself.",
       "pause": 400
     },
     {
@@ -213,7 +213,7 @@
       "pause": 500
     },
     {
-      "text": "The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs: the client checks each body against its identifier and each link against the inputs the body names, and takes from the live and spent outputs which transactions took effect. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.",
+      "text": "The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs: the client checks each body against its identifier and each link against the inputs the body names, and takes the branch of each link, ordinary inputs or collateral inputs, from the index of the output the walk reached. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.",
       "pause": 400
     },
     {
@@ -335,6 +335,6 @@
   ],
   "_source": {
     "file": "seam.md",
-    "sha256": "ad6e1cb398aaf14efae021f01cac1c1d91e9ae7c7a6bb17bdcd2d40922ac254e"
+    "sha256": "0bc223c671dd846336e2c6fb21b1075851cc241309bcb3bf52477f3f1a59edcc"
   }
 }

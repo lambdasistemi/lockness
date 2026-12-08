@@ -32596,17 +32596,17 @@
    ]
   },
   "docs-design-seam/history-without-evidence-lineage-walks-01": {
-   "audio_sha256": "d05d10bf8df61988fa295ad764400edefe52aa9912531ded1bef05f1d6cdea79",
-   "characters": 411,
-   "cost": 0.00040689,
-   "duration": 27.825,
+   "audio_sha256": "aae659f7f132eab7abc5abdb69bed76c38cd35e6528098546c3f8d97293a4c6e",
+   "characters": 456,
+   "cost": 0.00045143999999999995,
+   "duration": 31.45,
    "index": 1,
-   "key": "754762740068a8d4e09b6356c9e0188f09b41888cbba8f66d95cb0ab3f97faec",
+   "key": "6708d823a1e1698c7cd32c2055a9d27e60db91db2ec847f783c41e0470def0e8",
    "page": "docs/design/seam.md",
    "pause_ms": 400,
    "section": "history-without-evidence-lineage-walks",
-   "sent_text": "Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, a body names its inputs by identifier, and a later transaction that took effect proves its inputs existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction.",
-   "text_sha256": "7aafea0ab4401ad504e94b1036f588cc3933ede24e87b49904b9994ec959c220",
+   "sent_text": "Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, and a body names its inputs by identifier. A valid transaction spends its ordinary inputs, so a valid transaction that took effect proves they existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction.",
+   "text_sha256": "66164cef31e77878b6c96d1497db47b7e3b7822817ca3554a9422346fb2293e1",
    "words": [
     {
      "end": 0.525,
@@ -32734,279 +32734,319 @@
      "text": "A"
     },
     {
-     "end": 10.2,
+     "end": 10.387,
      "start": 9.6,
      "text": "transaction"
     },
     {
-     "end": 10.962,
-     "start": 10.2,
+     "end": 11.262,
+     "start": 10.387,
      "text": "identifier"
     },
     {
-     "end": 11.113,
-     "start": 10.962,
+     "end": 11.425,
+     "start": 11.262,
      "text": "is"
     },
     {
-     "end": 11.212,
-     "start": 11.113,
+     "end": 11.562,
+     "start": 11.425,
      "text": "the"
     },
     {
-     "end": 11.538,
-     "start": 11.212,
+     "end": 11.938,
+     "start": 11.562,
      "text": "hash"
     },
     {
-     "end": 11.613,
-     "start": 11.538,
+     "end": 12.012,
+     "start": 11.938,
      "text": "of"
     },
     {
-     "end": 11.75,
-     "start": 11.613,
+     "end": 12.2,
+     "start": 12.012,
      "text": "its"
     },
     {
-     "end": 12.575,
-     "start": 11.75,
+     "end": 12.725,
+     "start": 12.2,
      "text": "body"
     },
     {
-     "end": 12.8,
-     "start": 12.575,
+     "end": 12.825,
+     "start": 12.725,
      "text": ","
     },
     {
-     "end": 13.025,
-     "start": 12.975,
-     "text": "a"
-    },
-    {
-     "end": 13.35,
-     "start": 13.025,
-     "text": "body"
-    },
-    {
-     "end": 13.587,
-     "start": 13.35,
-     "text": "names"
-    },
-    {
-     "end": 13.688,
-     "start": 13.587,
-     "text": "its"
-    },
-    {
-     "end": 14.1,
-     "start": 13.688,
-     "text": "inputs"
-    },
-    {
-     "end": 14.262,
-     "start": 14.1,
-     "text": "by"
-    },
-    {
-     "end": 15.475,
-     "start": 14.262,
-     "text": "identifier"
-    },
-    {
-     "end": 15.675,
-     "start": 15.475,
-     "text": ","
-    },
-    {
-     "end": 15.962,
-     "start": 15.875,
+     "end": 12.938,
+     "start": 12.825,
      "text": "and"
     },
     {
-     "end": 16.05,
-     "start": 15.962,
+     "end": 13.0,
+     "start": 12.938,
      "text": "a"
     },
     {
-     "end": 16.4,
-     "start": 16.05,
-     "text": "later"
+     "end": 13.375,
+     "start": 13.0,
+     "text": "body"
     },
     {
-     "end": 17.15,
-     "start": 16.4,
-     "text": "transaction"
+     "end": 13.7,
+     "start": 13.375,
+     "text": "names"
     },
     {
-     "end": 17.3,
-     "start": 17.15,
-     "text": "that"
-    },
-    {
-     "end": 17.462,
-     "start": 17.3,
-     "text": "took"
-    },
-    {
-     "end": 17.825,
-     "start": 17.462,
-     "text": "effect"
-    },
-    {
-     "end": 18.275,
-     "start": 17.825,
-     "text": "proves"
-    },
-    {
-     "end": 18.475,
-     "start": 18.275,
+     "end": 13.9,
+     "start": 13.7,
      "text": "its"
     },
     {
-     "end": 18.925,
-     "start": 18.475,
+     "end": 14.4,
+     "start": 13.9,
      "text": "inputs"
     },
     {
-     "end": 20.025,
-     "start": 18.925,
-     "text": "existed"
-    },
-    {
-     "end": 20.25,
-     "start": 20.025,
-     "text": "."
-    },
-    {
-     "end": 20.562,
-     "start": 20.45,
-     "text": "For"
-    },
-    {
-     "end": 20.663,
-     "start": 20.562,
-     "text": "a"
-    },
-    {
-     "end": 21.112,
-     "start": 20.663,
-     "text": "token"
-    },
-    {
-     "end": 21.462,
-     "start": 21.112,
-     "text": "minted"
-    },
-    {
-     "end": 21.825,
-     "start": 21.462,
-     "text": "once"
-    },
-    {
-     "end": 21.975,
-     "start": 21.825,
-     "text": "in"
-    },
-    {
-     "end": 22.513,
-     "start": 21.975,
-     "text": "quantity"
-    },
-    {
-     "end": 22.95,
-     "start": 22.513,
-     "text": "one"
-    },
-    {
-     "end": 23.05,
-     "start": 22.95,
-     "text": ","
-    },
-    {
-     "end": 23.188,
-     "start": 23.05,
-     "text": "the"
-    },
-    {
-     "end": 23.7,
-     "start": 23.188,
-     "text": "lineage"
-    },
-    {
-     "end": 23.862,
-     "start": 23.7,
-     "text": "from"
-    },
-    {
-     "end": 23.975,
-     "start": 23.862,
-     "text": "the"
-    },
-    {
-     "end": 24.3,
-     "start": 23.975,
-     "text": "live"
-    },
-    {
-     "end": 24.775,
-     "start": 24.3,
-     "text": "output"
-    },
-    {
-     "end": 24.9,
-     "start": 24.775,
-     "text": "to"
-    },
-    {
-     "end": 25.038,
-     "start": 24.9,
-     "text": "the"
-    },
-    {
-     "end": 25.413,
-     "start": 25.038,
-     "text": "mint"
-    },
-    {
-     "end": 25.575,
-     "start": 25.413,
-     "text": "is"
-    },
-    {
-     "end": 26.075,
-     "start": 25.575,
-     "text": "complete"
-    },
-    {
-     "end": 26.25,
-     "start": 26.075,
+     "end": 14.587,
+     "start": 14.4,
      "text": "by"
     },
     {
-     "end": 27.625,
-     "start": 26.25,
+     "end": 15.975,
+     "start": 14.587,
+     "text": "identifier"
+    },
+    {
+     "end": 16.2,
+     "start": 15.975,
+     "text": "."
+    },
+    {
+     "end": 16.513,
+     "start": 16.425,
+     "text": "A"
+    },
+    {
+     "end": 16.875,
+     "start": 16.513,
+     "text": "valid"
+    },
+    {
+     "end": 17.688,
+     "start": 16.875,
+     "text": "transaction"
+    },
+    {
+     "end": 18.075,
+     "start": 17.688,
+     "text": "spends"
+    },
+    {
+     "end": 18.288,
+     "start": 18.075,
+     "text": "its"
+    },
+    {
+     "end": 18.875,
+     "start": 18.288,
+     "text": "ordinary"
+    },
+    {
+     "end": 19.55,
+     "start": 18.875,
+     "text": "inputs"
+    },
+    {
+     "end": 19.65,
+     "start": 19.55,
+     "text": ","
+    },
+    {
+     "end": 19.825,
+     "start": 19.65,
+     "text": "so"
+    },
+    {
+     "end": 19.925,
+     "start": 19.825,
+     "text": "a"
+    },
+    {
+     "end": 20.275,
+     "start": 19.925,
+     "text": "valid"
+    },
+    {
+     "end": 21.075,
+     "start": 20.275,
+     "text": "transaction"
+    },
+    {
+     "end": 21.225,
+     "start": 21.075,
+     "text": "that"
+    },
+    {
+     "end": 21.4,
+     "start": 21.225,
+     "text": "took"
+    },
+    {
+     "end": 21.812,
+     "start": 21.4,
+     "text": "effect"
+    },
+    {
+     "end": 22.3,
+     "start": 21.812,
+     "text": "proves"
+    },
+    {
+     "end": 22.45,
+     "start": 22.3,
+     "text": "they"
+    },
+    {
+     "end": 23.65,
+     "start": 22.45,
+     "text": "existed"
+    },
+    {
+     "end": 23.875,
+     "start": 23.65,
+     "text": "."
+    },
+    {
+     "end": 24.188,
+     "start": 24.075,
+     "text": "For"
+    },
+    {
+     "end": 24.288,
+     "start": 24.188,
+     "text": "a"
+    },
+    {
+     "end": 24.737,
+     "start": 24.288,
+     "text": "token"
+    },
+    {
+     "end": 25.087,
+     "start": 24.737,
+     "text": "minted"
+    },
+    {
+     "end": 25.45,
+     "start": 25.087,
+     "text": "once"
+    },
+    {
+     "end": 25.6,
+     "start": 25.45,
+     "text": "in"
+    },
+    {
+     "end": 26.138,
+     "start": 25.6,
+     "text": "quantity"
+    },
+    {
+     "end": 26.575,
+     "start": 26.138,
+     "text": "one"
+    },
+    {
+     "end": 26.675,
+     "start": 26.575,
+     "text": ","
+    },
+    {
+     "end": 26.812,
+     "start": 26.675,
+     "text": "the"
+    },
+    {
+     "end": 27.325,
+     "start": 26.812,
+     "text": "lineage"
+    },
+    {
+     "end": 27.487,
+     "start": 27.325,
+     "text": "from"
+    },
+    {
+     "end": 27.6,
+     "start": 27.487,
+     "text": "the"
+    },
+    {
+     "end": 27.925,
+     "start": 27.6,
+     "text": "live"
+    },
+    {
+     "end": 28.4,
+     "start": 27.925,
+     "text": "output"
+    },
+    {
+     "end": 28.525,
+     "start": 28.4,
+     "text": "to"
+    },
+    {
+     "end": 28.663,
+     "start": 28.525,
+     "text": "the"
+    },
+    {
+     "end": 29.038,
+     "start": 28.663,
+     "text": "mint"
+    },
+    {
+     "end": 29.2,
+     "start": 29.038,
+     "text": "is"
+    },
+    {
+     "end": 29.7,
+     "start": 29.2,
+     "text": "complete"
+    },
+    {
+     "end": 29.875,
+     "start": 29.7,
+     "text": "by"
+    },
+    {
+     "end": 31.25,
+     "start": 29.875,
      "text": "construction"
     },
     {
-     "end": 27.825,
-     "start": 27.625,
+     "end": 31.45,
+     "start": 31.25,
      "text": "."
     }
    ]
   },
   "docs-design-seam/history-without-evidence-lineage-walks-02": {
-   "audio_sha256": "c91970168d3888926d07ddd7539337f13415861cbd5ecf22d35eb673ce04ab06",
-   "characters": 575,
-   "cost": 0.00056925,
-   "duration": 37.575,
+   "audio_sha256": "48509e09f52663bddf24be52847108af6ae854f731fcd0bf560f255674511a67",
+   "characters": 1051,
+   "cost": 0.0010404899999999998,
+   "duration": 70.7,
    "index": 2,
-   "key": "f18a7cdb68fb8e4a0e8fbce32c27d6117647b538617ad5131baa4e8a26b93ff7",
+   "key": "9a857efca946804a7d2249723c14f90f3f56b2b0f974476f2c04abce7b27371a",
    "page": "docs/design/seam.md",
    "pause_ms": 400,
    "section": "history-without-evidence-lineage-walks",
-   "sent_text": "The identifier authenticates the body and nothing else. The validity flag is served beside the body and is not covered by the hash, so a body that matches its identifier says nothing about whether the transaction took effect. What establishes that a link took effect is the ledger state: an output proven live at the selected point existed, and so did every output spent by a later transaction in the walk, so the transaction that created each of them took effect. The served validity flag is material the client checks against that inference. It is never evidence by itself.",
-   "text_sha256": "9a63f223675b7d5814638bb5c5d7ea0c39debf2d539e49e4d9cee45e00a1c737",
+   "sent_text": "The identifier authenticates the body and nothing else. The validity flag is served beside the body and is not covered by the hash, so a body that matches its identifier says nothing about whether the transaction took effect. What establishes the branch is the index of the output the walk reached, an output proven live at the selected point or spent by a later transaction in the walk. An output at an index below the body's output count exists only if the transaction was valid: the walk follows its ordinary inputs, and the served validity flag must be true. An output at the collateral-return index, equal to the body's output count, exists only if the transaction was invalid: the transaction consumed its collateral inputs and created the return, leaving its ordinary inputs unspent, so the walk follows its collateral inputs, and the served flag must be false. Any other case is outside the proof route. A served flag that disagrees with the branch the index decides is refused as material, never trusted. The flag is never evidence by itself.",
+   "text_sha256": "cec13515f1f1be55fe6af8e362ca3a5b06a9da331fe110ff5841611f945b4ab5",
    "words": [
     {
      "end": 0.3,
@@ -33219,333 +33259,783 @@
      "text": "What"
     },
     {
-     "end": 15.8,
+     "end": 15.775,
      "start": 15.087,
      "text": "establishes"
     },
     {
-     "end": 15.938,
-     "start": 15.8,
-     "text": "that"
+     "end": 15.875,
+     "start": 15.775,
+     "text": "the"
     },
     {
-     "end": 16.038,
-     "start": 15.938,
-     "text": "a"
+     "end": 16.4,
+     "start": 15.875,
+     "text": "branch"
     },
     {
-     "end": 16.35,
-     "start": 16.038,
-     "text": "link"
-    },
-    {
-     "end": 16.513,
-     "start": 16.35,
-     "text": "took"
-    },
-    {
-     "end": 16.987,
-     "start": 16.513,
-     "text": "effect"
-    },
-    {
-     "end": 17.138,
-     "start": 16.987,
+     "end": 16.562,
+     "start": 16.4,
      "text": "is"
     },
     {
-     "end": 17.225,
-     "start": 17.138,
+     "end": 16.7,
+     "start": 16.562,
      "text": "the"
     },
     {
-     "end": 17.55,
-     "start": 17.225,
-     "text": "ledger"
+     "end": 17.125,
+     "start": 16.7,
+     "text": "index"
     },
     {
-     "end": 18.4,
-     "start": 17.55,
-     "text": "state"
-    },
-    {
-     "end": 18.6,
-     "start": 18.4,
-     "text": ":"
-    },
-    {
-     "end": 18.913,
-     "start": 18.775,
-     "text": "an"
-    },
-    {
-     "end": 19.35,
-     "start": 18.913,
-     "text": "output"
-    },
-    {
-     "end": 19.725,
-     "start": 19.35,
-     "text": "proven"
-    },
-    {
-     "end": 20.087,
-     "start": 19.725,
-     "text": "live"
-    },
-    {
-     "end": 20.163,
-     "start": 20.087,
-     "text": "at"
-    },
-    {
-     "end": 20.25,
-     "start": 20.163,
-     "text": "the"
-    },
-    {
-     "end": 20.725,
-     "start": 20.25,
-     "text": "selected"
-    },
-    {
-     "end": 21.025,
-     "start": 20.725,
-     "text": "point"
-    },
-    {
-     "end": 22.1,
-     "start": 21.025,
-     "text": "existed"
-    },
-    {
-     "end": 22.3,
-     "start": 22.1,
-     "text": ","
-    },
-    {
-     "end": 22.6,
-     "start": 22.5,
-     "text": "and"
-    },
-    {
-     "end": 22.825,
-     "start": 22.6,
-     "text": "so"
-    },
-    {
-     "end": 23.013,
-     "start": 22.825,
-     "text": "did"
-    },
-    {
-     "end": 23.362,
-     "start": 23.013,
-     "text": "every"
-    },
-    {
-     "end": 23.825,
-     "start": 23.362,
-     "text": "output"
-    },
-    {
-     "end": 24.125,
-     "start": 23.825,
-     "text": "spent"
-    },
-    {
-     "end": 24.3,
-     "start": 24.125,
-     "text": "by"
-    },
-    {
-     "end": 24.4,
-     "start": 24.3,
-     "text": "a"
-    },
-    {
-     "end": 24.75,
-     "start": 24.4,
-     "text": "later"
-    },
-    {
-     "end": 25.388,
-     "start": 24.75,
-     "text": "transaction"
-    },
-    {
-     "end": 25.462,
-     "start": 25.388,
-     "text": "in"
-    },
-    {
-     "end": 25.55,
-     "start": 25.462,
-     "text": "the"
-    },
-    {
-     "end": 26.4,
-     "start": 25.55,
-     "text": "walk"
-    },
-    {
-     "end": 26.625,
-     "start": 26.4,
-     "text": ","
-    },
-    {
-     "end": 26.913,
-     "start": 26.825,
-     "text": "so"
-    },
-    {
-     "end": 27.0,
-     "start": 26.913,
-     "text": "the"
-    },
-    {
-     "end": 27.663,
-     "start": 27.0,
-     "text": "transaction"
-    },
-    {
-     "end": 27.775,
-     "start": 27.663,
-     "text": "that"
-    },
-    {
-     "end": 28.225,
-     "start": 27.775,
-     "text": "created"
-    },
-    {
-     "end": 28.438,
-     "start": 28.225,
-     "text": "each"
-    },
-    {
-     "end": 28.513,
-     "start": 28.438,
+     "end": 17.212,
+     "start": 17.125,
      "text": "of"
     },
     {
-     "end": 28.737,
-     "start": 28.513,
-     "text": "them"
-    },
-    {
-     "end": 28.913,
-     "start": 28.737,
-     "text": "took"
-    },
-    {
-     "end": 29.825,
-     "start": 28.913,
-     "text": "effect"
-    },
-    {
-     "end": 30.025,
-     "start": 29.825,
-     "text": "."
-    },
-    {
-     "end": 30.325,
-     "start": 30.2,
-     "text": "The"
-    },
-    {
-     "end": 30.7,
-     "start": 30.325,
-     "text": "served"
-    },
-    {
-     "end": 31.138,
-     "start": 30.7,
-     "text": "validity"
-    },
-    {
-     "end": 31.638,
-     "start": 31.138,
-     "text": "flag"
-    },
-    {
-     "end": 31.8,
-     "start": 31.638,
-     "text": "is"
-    },
-    {
-     "end": 32.375,
-     "start": 31.8,
-     "text": "material"
-    },
-    {
-     "end": 32.475,
-     "start": 32.375,
+     "end": 17.35,
+     "start": 17.212,
      "text": "the"
     },
     {
-     "end": 32.888,
-     "start": 32.475,
-     "text": "client"
+     "end": 17.825,
+     "start": 17.35,
+     "text": "output"
     },
     {
-     "end": 33.25,
-     "start": 32.888,
-     "text": "checks"
+     "end": 17.95,
+     "start": 17.825,
+     "text": "the"
     },
     {
-     "end": 33.625,
-     "start": 33.25,
-     "text": "against"
+     "end": 18.25,
+     "start": 17.95,
+     "text": "walk"
     },
     {
-     "end": 33.862,
-     "start": 33.625,
-     "text": "that"
+     "end": 19.15,
+     "start": 18.25,
+     "text": "reached"
     },
     {
-     "end": 34.875,
-     "start": 33.862,
-     "text": "inference"
+     "end": 19.375,
+     "start": 19.15,
+     "text": ","
     },
     {
-     "end": 35.075,
-     "start": 34.875,
-     "text": "."
+     "end": 19.712,
+     "start": 19.575,
+     "text": "an"
     },
     {
-     "end": 35.375,
-     "start": 35.25,
-     "text": "It"
+     "end": 20.2,
+     "start": 19.712,
+     "text": "output"
     },
     {
-     "end": 35.525,
-     "start": 35.375,
-     "text": "is"
+     "end": 20.612,
+     "start": 20.2,
+     "text": "proven"
     },
     {
-     "end": 35.85,
-     "start": 35.525,
-     "text": "never"
+     "end": 20.938,
+     "start": 20.612,
+     "text": "live"
     },
     {
-     "end": 36.275,
-     "start": 35.85,
-     "text": "evidence"
+     "end": 21.013,
+     "start": 20.938,
+     "text": "at"
     },
     {
-     "end": 36.45,
-     "start": 36.275,
+     "end": 21.1,
+     "start": 21.013,
+     "text": "the"
+    },
+    {
+     "end": 21.6,
+     "start": 21.1,
+     "text": "selected"
+    },
+    {
+     "end": 22.1,
+     "start": 21.6,
+     "text": "point"
+    },
+    {
+     "end": 22.288,
+     "start": 22.1,
+     "text": "or"
+    },
+    {
+     "end": 22.625,
+     "start": 22.288,
+     "text": "spent"
+    },
+    {
+     "end": 22.8,
+     "start": 22.625,
      "text": "by"
     },
     {
-     "end": 37.375,
-     "start": 36.45,
+     "end": 22.913,
+     "start": 22.8,
+     "text": "a"
+    },
+    {
+     "end": 23.3,
+     "start": 22.913,
+     "text": "later"
+    },
+    {
+     "end": 24.025,
+     "start": 23.3,
+     "text": "transaction"
+    },
+    {
+     "end": 24.112,
+     "start": 24.025,
+     "text": "in"
+    },
+    {
+     "end": 24.2,
+     "start": 24.112,
+     "text": "the"
+    },
+    {
+     "end": 25.125,
+     "start": 24.2,
+     "text": "walk"
+    },
+    {
+     "end": 25.35,
+     "start": 25.125,
+     "text": "."
+    },
+    {
+     "end": 25.688,
+     "start": 25.55,
+     "text": "An"
+    },
+    {
+     "end": 26.188,
+     "start": 25.688,
+     "text": "output"
+    },
+    {
+     "end": 26.288,
+     "start": 26.188,
+     "text": "at"
+    },
+    {
+     "end": 26.4,
+     "start": 26.288,
+     "text": "an"
+    },
+    {
+     "end": 26.875,
+     "start": 26.4,
+     "text": "index"
+    },
+    {
+     "end": 27.225,
+     "start": 26.875,
+     "text": "below"
+    },
+    {
+     "end": 27.325,
+     "start": 27.225,
+     "text": "the"
+    },
+    {
+     "end": 27.763,
+     "start": 27.325,
+     "text": "body's"
+    },
+    {
+     "end": 28.237,
+     "start": 27.763,
+     "text": "output"
+    },
+    {
+     "end": 28.7,
+     "start": 28.237,
+     "text": "count"
+    },
+    {
+     "end": 29.237,
+     "start": 28.7,
+     "text": "exists"
+    },
+    {
+     "end": 29.625,
+     "start": 29.237,
+     "text": "only"
+    },
+    {
+     "end": 29.763,
+     "start": 29.625,
+     "text": "if"
+    },
+    {
+     "end": 29.85,
+     "start": 29.763,
+     "text": "the"
+    },
+    {
+     "end": 30.55,
+     "start": 29.85,
+     "text": "transaction"
+    },
+    {
+     "end": 30.725,
+     "start": 30.55,
+     "text": "was"
+    },
+    {
+     "end": 31.725,
+     "start": 30.725,
+     "text": "valid"
+    },
+    {
+     "end": 31.95,
+     "start": 31.725,
+     "text": ":"
+    },
+    {
+     "end": 32.225,
+     "start": 32.125,
+     "text": "the"
+    },
+    {
+     "end": 32.562,
+     "start": 32.225,
+     "text": "walk"
+    },
+    {
+     "end": 33.0,
+     "start": 32.562,
+     "text": "follows"
+    },
+    {
+     "end": 33.2,
+     "start": 33.0,
+     "text": "its"
+    },
+    {
+     "end": 33.75,
+     "start": 33.2,
+     "text": "ordinary"
+    },
+    {
+     "end": 34.375,
+     "start": 33.75,
+     "text": "inputs"
+    },
+    {
+     "end": 34.45,
+     "start": 34.375,
+     "text": ","
+    },
+    {
+     "end": 34.562,
+     "start": 34.45,
+     "text": "and"
+    },
+    {
+     "end": 34.662,
+     "start": 34.562,
+     "text": "the"
+    },
+    {
+     "end": 35.025,
+     "start": 34.662,
+     "text": "served"
+    },
+    {
+     "end": 35.463,
+     "start": 35.025,
+     "text": "validity"
+    },
+    {
+     "end": 35.875,
+     "start": 35.463,
+     "text": "flag"
+    },
+    {
+     "end": 36.125,
+     "start": 35.875,
+     "text": "must"
+    },
+    {
+     "end": 36.287,
+     "start": 36.125,
+     "text": "be"
+    },
+    {
+     "end": 37.175,
+     "start": 36.287,
+     "text": "true"
+    },
+    {
+     "end": 37.45,
+     "start": 37.175,
+     "text": "."
+    },
+    {
+     "end": 37.812,
+     "start": 37.675,
+     "text": "An"
+    },
+    {
+     "end": 38.3,
+     "start": 37.812,
+     "text": "output"
+    },
+    {
+     "end": 38.388,
+     "start": 38.3,
+     "text": "at"
+    },
+    {
+     "end": 38.475,
+     "start": 38.388,
+     "text": "the"
+    },
+    {
+     "end": 39.4,
+     "start": 38.475,
+     "text": "collateral-return"
+    },
+    {
+     "end": 39.925,
+     "start": 39.4,
+     "text": "index"
+    },
+    {
+     "end": 40.0,
+     "start": 39.925,
+     "text": ","
+    },
+    {
+     "end": 40.35,
+     "start": 40.0,
+     "text": "equal"
+    },
+    {
+     "end": 40.438,
+     "start": 40.35,
+     "text": "to"
+    },
+    {
+     "end": 40.525,
+     "start": 40.438,
+     "text": "the"
+    },
+    {
+     "end": 40.963,
+     "start": 40.525,
+     "text": "body's"
+    },
+    {
+     "end": 41.425,
+     "start": 40.963,
+     "text": "output"
+    },
+    {
+     "end": 41.825,
+     "start": 41.425,
+     "text": "count"
+    },
+    {
+     "end": 41.938,
+     "start": 41.825,
+     "text": ","
+    },
+    {
+     "end": 42.463,
+     "start": 41.938,
+     "text": "exists"
+    },
+    {
+     "end": 42.85,
+     "start": 42.463,
+     "text": "only"
+    },
+    {
+     "end": 43.0,
+     "start": 42.85,
+     "text": "if"
+    },
+    {
+     "end": 43.1,
+     "start": 43.0,
+     "text": "the"
+    },
+    {
+     "end": 43.875,
+     "start": 43.1,
+     "text": "transaction"
+    },
+    {
+     "end": 44.075,
+     "start": 43.875,
+     "text": "was"
+    },
+    {
+     "end": 45.275,
+     "start": 44.075,
+     "text": "invalid"
+    },
+    {
+     "end": 45.5,
+     "start": 45.275,
+     "text": ":"
+    },
+    {
+     "end": 45.75,
+     "start": 45.675,
+     "text": "the"
+    },
+    {
+     "end": 46.475,
+     "start": 45.75,
+     "text": "transaction"
+    },
+    {
+     "end": 46.963,
+     "start": 46.475,
+     "text": "consumed"
+    },
+    {
+     "end": 47.125,
+     "start": 46.963,
+     "text": "its"
+    },
+    {
+     "end": 47.65,
+     "start": 47.125,
+     "text": "collateral"
+    },
+    {
+     "end": 48.213,
+     "start": 47.65,
+     "text": "inputs"
+    },
+    {
+     "end": 48.35,
+     "start": 48.213,
+     "text": "and"
+    },
+    {
+     "end": 48.763,
+     "start": 48.35,
+     "text": "created"
+    },
+    {
+     "end": 48.85,
+     "start": 48.763,
+     "text": "the"
+    },
+    {
+     "end": 49.875,
+     "start": 48.85,
+     "text": "return"
+    },
+    {
+     "end": 50.075,
+     "start": 49.875,
+     "text": ","
+    },
+    {
+     "end": 50.675,
+     "start": 50.3,
+     "text": "leaving"
+    },
+    {
+     "end": 50.875,
+     "start": 50.675,
+     "text": "its"
+    },
+    {
+     "end": 51.45,
+     "start": 50.875,
+     "text": "ordinary"
+    },
+    {
+     "end": 51.9,
+     "start": 51.45,
+     "text": "inputs"
+    },
+    {
+     "end": 52.65,
+     "start": 51.9,
+     "text": "unspent"
+    },
+    {
+     "end": 52.75,
+     "start": 52.65,
+     "text": ","
+    },
+    {
+     "end": 52.888,
+     "start": 52.75,
+     "text": "so"
+    },
+    {
+     "end": 52.975,
+     "start": 52.888,
+     "text": "the"
+    },
+    {
+     "end": 53.287,
+     "start": 52.975,
+     "text": "walk"
+    },
+    {
+     "end": 53.725,
+     "start": 53.287,
+     "text": "follows"
+    },
+    {
+     "end": 53.925,
+     "start": 53.725,
+     "text": "its"
+    },
+    {
+     "end": 54.475,
+     "start": 53.925,
+     "text": "collateral"
+    },
+    {
+     "end": 55.55,
+     "start": 54.475,
+     "text": "inputs"
+    },
+    {
+     "end": 55.75,
+     "start": 55.55,
+     "text": ","
+    },
+    {
+     "end": 56.013,
+     "start": 55.925,
+     "text": "and"
+    },
+    {
+     "end": 56.1,
+     "start": 56.013,
+     "text": "the"
+    },
+    {
+     "end": 56.425,
+     "start": 56.1,
+     "text": "served"
+    },
+    {
+     "end": 56.725,
+     "start": 56.425,
+     "text": "flag"
+    },
+    {
+     "end": 56.912,
+     "start": 56.725,
+     "text": "must"
+    },
+    {
+     "end": 57.062,
+     "start": 56.912,
+     "text": "be"
+    },
+    {
+     "end": 57.875,
+     "start": 57.062,
+     "text": "false"
+    },
+    {
+     "end": 58.075,
+     "start": 57.875,
+     "text": "."
+    },
+    {
+     "end": 58.412,
+     "start": 58.25,
+     "text": "Any"
+    },
+    {
+     "end": 58.575,
+     "start": 58.412,
+     "text": "other"
+    },
+    {
+     "end": 58.85,
+     "start": 58.575,
+     "text": "case"
+    },
+    {
+     "end": 58.975,
+     "start": 58.85,
+     "text": "is"
+    },
+    {
+     "end": 59.388,
+     "start": 58.975,
+     "text": "outside"
+    },
+    {
+     "end": 59.475,
+     "start": 59.388,
+     "text": "the"
+    },
+    {
+     "end": 59.75,
+     "start": 59.475,
+     "text": "proof"
+    },
+    {
+     "end": 60.45,
+     "start": 59.75,
+     "text": "route"
+    },
+    {
+     "end": 60.65,
+     "start": 60.45,
+     "text": "."
+    },
+    {
+     "end": 60.938,
+     "start": 60.85,
+     "text": "A"
+    },
+    {
+     "end": 61.338,
+     "start": 60.938,
+     "text": "served"
+    },
+    {
+     "end": 61.75,
+     "start": 61.338,
+     "text": "flag"
+    },
+    {
+     "end": 61.925,
+     "start": 61.75,
+     "text": "that"
+    },
+    {
+     "end": 62.575,
+     "start": 61.925,
+     "text": "disagrees"
+    },
+    {
+     "end": 62.713,
+     "start": 62.575,
+     "text": "with"
+    },
+    {
+     "end": 62.812,
+     "start": 62.713,
+     "text": "the"
+    },
+    {
+     "end": 63.25,
+     "start": 62.812,
+     "text": "branch"
+    },
+    {
+     "end": 63.4,
+     "start": 63.25,
+     "text": "the"
+    },
+    {
+     "end": 63.85,
+     "start": 63.4,
+     "text": "index"
+    },
+    {
+     "end": 64.463,
+     "start": 63.85,
+     "text": "decides"
+    },
+    {
+     "end": 64.625,
+     "start": 64.463,
+     "text": "is"
+    },
+    {
+     "end": 65.275,
+     "start": 64.625,
+     "text": "refused"
+    },
+    {
+     "end": 65.425,
+     "start": 65.275,
+     "text": "as"
+    },
+    {
+     "end": 66.225,
+     "start": 65.425,
+     "text": "material"
+    },
+    {
+     "end": 66.35,
+     "start": 66.225,
+     "text": ","
+    },
+    {
+     "end": 66.65,
+     "start": 66.35,
+     "text": "never"
+    },
+    {
+     "end": 67.725,
+     "start": 66.65,
+     "text": "trusted"
+    },
+    {
+     "end": 67.95,
+     "start": 67.725,
+     "text": "."
+    },
+    {
+     "end": 68.2,
+     "start": 68.125,
+     "text": "The"
+    },
+    {
+     "end": 68.525,
+     "start": 68.2,
+     "text": "flag"
+    },
+    {
+     "end": 68.675,
+     "start": 68.525,
+     "text": "is"
+    },
+    {
+     "end": 68.95,
+     "start": 68.675,
+     "text": "never"
+    },
+    {
+     "end": 69.375,
+     "start": 68.95,
+     "text": "evidence"
+    },
+    {
+     "end": 69.55,
+     "start": 69.375,
+     "text": "by"
+    },
+    {
+     "end": 70.5,
+     "start": 69.55,
      "text": "itself"
     },
     {
-     "end": 37.575,
-     "start": 37.375,
+     "end": 70.7,
+     "start": 70.5,
      "text": "."
     }
    ]
@@ -48201,17 +48691,17 @@
    ]
   },
   "docs-design-seam/the-transaction-archive-01": {
-   "audio_sha256": "5a9897c14cfbae73e2992978e28d69e18967468911864bd42fb2d1ce99bd2cef",
-   "characters": 630,
-   "cost": 0.0006236999999999999,
-   "duration": 42.175,
+   "audio_sha256": "b7a104c31928fedbc4f58a41bf1ef9036b34c3e304a7fe4f2840f2bbe3316ffd",
+   "characters": 676,
+   "cost": 0.00066924,
+   "duration": 45.375,
    "index": 1,
-   "key": "13a75820fa8f0164e6ae1f43adc1ef92c25a73ce817bef7076379259ca85681f",
+   "key": "f6b540fb2657d07723dfa171c0a464522d5caac408f57b5273e473fc23faa7fa",
    "page": "docs/design/seam.md",
    "pause_ms": 400,
    "section": "the-transaction-archive",
-   "sent_text": "The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs: the client checks each body against its identifier and each link against the inputs the body names, and takes from the live and spent outputs which transactions took effect. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.",
-   "text_sha256": "cfc44ff77f515c61456bcec1012ce5227f6df431bdc360612de535ed450440c6",
+   "sent_text": "The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs: the client checks each body against its identifier and each link against the inputs the body names, and takes the branch of each link, ordinary inputs or collateral inputs, from the index of the output the walk reached. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.",
+   "text_sha256": "0e2c9d420c9f9046726b8a655f325cf81bd55adb3ae7e2621f5b5855169bbcb5",
    "words": [
     {
      "end": 0.3,
@@ -48419,373 +48909,428 @@
      "text": "and"
     },
     {
-     "end": 15.625,
+     "end": 15.65,
      "start": 15.35,
      "text": "takes"
     },
     {
-     "end": 15.762,
-     "start": 15.625,
-     "text": "from"
-    },
-    {
-     "end": 15.85,
-     "start": 15.762,
+     "end": 15.75,
+     "start": 15.65,
      "text": "the"
     },
     {
-     "end": 16.237,
-     "start": 15.85,
-     "text": "live"
+     "end": 16.138,
+     "start": 15.75,
+     "text": "branch"
     },
     {
-     "end": 16.35,
-     "start": 16.237,
-     "text": "and"
-    },
-    {
-     "end": 16.625,
-     "start": 16.35,
-     "text": "spent"
-    },
-    {
-     "end": 17.125,
-     "start": 16.625,
-     "text": "outputs"
-    },
-    {
-     "end": 17.325,
-     "start": 17.125,
-     "text": "which"
-    },
-    {
-     "end": 18.075,
-     "start": 17.325,
-     "text": "transactions"
-    },
-    {
-     "end": 18.237,
-     "start": 18.075,
-     "text": "took"
-    },
-    {
-     "end": 19.2,
-     "start": 18.237,
-     "text": "effect"
-    },
-    {
-     "end": 19.4,
-     "start": 19.2,
-     "text": "."
-    },
-    {
-     "end": 19.725,
-     "start": 19.575,
-     "text": "It"
-    },
-    {
-     "end": 19.875,
-     "start": 19.725,
-     "text": "is"
-    },
-    {
-     "end": 20.475,
-     "start": 19.875,
-     "text": "immutable"
-    },
-    {
-     "end": 20.812,
-     "start": 20.475,
-     "text": "once"
-    },
-    {
-     "end": 21.225,
-     "start": 20.812,
-     "text": "deeper"
-    },
-    {
-     "end": 21.337,
-     "start": 21.225,
-     "text": "than"
-    },
-    {
-     "end": 21.425,
-     "start": 21.337,
-     "text": "the"
-    },
-    {
-     "end": 21.95,
-     "start": 21.425,
-     "text": "security"
-    },
-    {
-     "end": 22.6,
-     "start": 21.95,
-     "text": "parameter"
-    },
-    {
-     "end": 22.712,
-     "start": 22.6,
-     "text": ","
-    },
-    {
-     "end": 23.0,
-     "start": 22.712,
-     "text": "so"
-    },
-    {
-     "end": 23.125,
-     "start": 23.0,
-     "text": "it"
-    },
-    {
-     "end": 23.288,
-     "start": 23.125,
-     "text": "is"
-    },
-    {
-     "end": 24.925,
-     "start": 23.288,
-     "text": "content-addressed"
-    },
-    {
-     "end": 25.15,
-     "start": 24.925,
-     "text": ","
-    },
-    {
-     "end": 25.85,
-     "start": 25.35,
-     "text": "cacheable"
-    },
-    {
-     "end": 25.987,
-     "start": 25.85,
-     "text": "and"
-    },
-    {
-     "end": 26.413,
-     "start": 25.987,
-     "text": "shareable"
-    },
-    {
-     "end": 26.725,
-     "start": 26.413,
-     "text": "between"
-    },
-    {
-     "end": 27.775,
-     "start": 26.725,
-     "text": "providers"
-    },
-    {
-     "end": 27.975,
-     "start": 27.775,
-     "text": "."
-    },
-    {
-     "end": 28.225,
-     "start": 28.175,
-     "text": "A"
-    },
-    {
-     "end": 28.725,
-     "start": 28.225,
-     "text": "provider"
-    },
-    {
-     "end": 28.913,
-     "start": 28.725,
-     "text": "may"
-    },
-    {
-     "end": 29.225,
-     "start": 28.913,
-     "text": "serve"
-    },
-    {
-     "end": 29.388,
-     "start": 29.225,
-     "text": "it"
-    },
-    {
-     "end": 29.513,
-     "start": 29.388,
-     "text": "as"
-    },
-    {
-     "end": 29.625,
-     "start": 29.513,
-     "text": "an"
-    },
-    {
-     "end": 30.075,
-     "start": 29.625,
-     "text": "index"
-    },
-    {
-     "end": 30.312,
-     "start": 30.075,
-     "text": "over"
-    },
-    {
-     "end": 30.487,
-     "start": 30.312,
-     "text": "its"
-    },
-    {
-     "end": 30.75,
-     "start": 30.487,
-     "text": "own"
-    },
-    {
-     "end": 31.075,
-     "start": 30.75,
-     "text": "node's"
-    },
-    {
-     "end": 32.0,
-     "start": 31.075,
-     "text": "blocks"
-    },
-    {
-     "end": 32.2,
-     "start": 32.0,
-     "text": ","
-    },
-    {
-     "end": 32.55,
-     "start": 32.4,
-     "text": "from"
-    },
-    {
-     "end": 33.287,
-     "start": 32.55,
-     "text": "transaction"
-    },
-    {
-     "end": 34.075,
-     "start": 33.287,
-     "text": "identifier"
-    },
-    {
-     "end": 34.2,
-     "start": 34.075,
-     "text": "to"
-    },
-    {
-     "end": 34.525,
-     "start": 34.2,
-     "text": "block"
-    },
-    {
-     "end": 34.875,
-     "start": 34.525,
-     "text": "point"
-    },
-    {
-     "end": 34.95,
-     "start": 34.875,
-     "text": ","
-    },
-    {
-     "end": 35.312,
-     "start": 34.95,
-     "text": "instead"
-    },
-    {
-     "end": 35.388,
-     "start": 35.312,
+     "end": 16.25,
+     "start": 16.138,
      "text": "of"
     },
     {
-     "end": 35.45,
-     "start": 35.388,
-     "text": "a"
+     "end": 16.525,
+     "start": 16.25,
+     "text": "each"
     },
     {
-     "end": 35.775,
-     "start": 35.45,
-     "text": "second"
+     "end": 16.825,
+     "start": 16.525,
+     "text": "link"
     },
     {
-     "end": 36.7,
-     "start": 35.775,
-     "text": "copy"
-    },
-    {
-     "end": 36.925,
-     "start": 36.7,
+     "end": 16.925,
+     "start": 16.825,
      "text": ","
     },
     {
-     "end": 37.225,
-     "start": 37.125,
+     "end": 17.425,
+     "start": 16.925,
+     "text": "ordinary"
+    },
+    {
+     "end": 17.95,
+     "start": 17.425,
+     "text": "inputs"
+    },
+    {
+     "end": 18.1,
+     "start": 17.95,
      "text": "or"
     },
     {
-     "end": 37.412,
-     "start": 37.225,
-     "text": "keep"
+     "end": 18.587,
+     "start": 18.1,
+     "text": "collateral"
     },
     {
-     "end": 37.513,
-     "start": 37.412,
-     "text": "a"
+     "end": 19.6,
+     "start": 18.587,
+     "text": "inputs"
     },
     {
-     "end": 37.938,
-     "start": 37.513,
-     "text": "copy"
+     "end": 19.8,
+     "start": 19.6,
+     "text": ","
     },
     {
-     "end": 38.35,
-     "start": 37.938,
-     "text": "filtered"
+     "end": 20.087,
+     "start": 19.975,
+     "text": "from"
     },
     {
-     "end": 38.537,
-     "start": 38.35,
-     "text": "by"
+     "end": 20.175,
+     "start": 20.087,
+     "text": "the"
     },
     {
-     "end": 39.138,
-     "start": 38.537,
-     "text": "policy"
+     "end": 20.562,
+     "start": 20.175,
+     "text": "index"
     },
     {
-     "end": 39.275,
-     "start": 39.138,
-     "text": "or"
+     "end": 20.638,
+     "start": 20.562,
+     "text": "of"
     },
     {
-     "end": 39.862,
-     "start": 39.275,
-     "text": "address"
+     "end": 20.775,
+     "start": 20.638,
+     "text": "the"
     },
     {
-     "end": 40.0,
-     "start": 39.862,
+     "end": 21.2,
+     "start": 20.775,
+     "text": "output"
+    },
+    {
+     "end": 21.3,
+     "start": 21.2,
+     "text": "the"
+    },
+    {
+     "end": 21.575,
+     "start": 21.3,
+     "text": "walk"
+    },
+    {
+     "end": 22.4,
+     "start": 21.575,
+     "text": "reached"
+    },
+    {
+     "end": 22.6,
+     "start": 22.4,
+     "text": "."
+    },
+    {
+     "end": 22.925,
+     "start": 22.775,
+     "text": "It"
+    },
+    {
+     "end": 23.075,
+     "start": 22.925,
+     "text": "is"
+    },
+    {
+     "end": 23.675,
+     "start": 23.075,
+     "text": "immutable"
+    },
+    {
+     "end": 24.013,
+     "start": 23.675,
+     "text": "once"
+    },
+    {
+     "end": 24.425,
+     "start": 24.013,
+     "text": "deeper"
+    },
+    {
+     "end": 24.538,
+     "start": 24.425,
+     "text": "than"
+    },
+    {
+     "end": 24.625,
+     "start": 24.538,
+     "text": "the"
+    },
+    {
+     "end": 25.15,
+     "start": 24.625,
+     "text": "security"
+    },
+    {
+     "end": 25.8,
+     "start": 25.15,
+     "text": "parameter"
+    },
+    {
+     "end": 25.913,
+     "start": 25.8,
+     "text": ","
+    },
+    {
+     "end": 26.2,
+     "start": 25.913,
+     "text": "so"
+    },
+    {
+     "end": 26.325,
+     "start": 26.2,
+     "text": "it"
+    },
+    {
+     "end": 26.487,
+     "start": 26.325,
+     "text": "is"
+    },
+    {
+     "end": 28.125,
+     "start": 26.487,
+     "text": "content-addressed"
+    },
+    {
+     "end": 28.35,
+     "start": 28.125,
+     "text": ","
+    },
+    {
+     "end": 29.05,
+     "start": 28.55,
+     "text": "cacheable"
+    },
+    {
+     "end": 29.188,
+     "start": 29.05,
      "text": "and"
     },
     {
-     "end": 40.675,
-     "start": 40.0,
+     "end": 29.612,
+     "start": 29.188,
+     "text": "shareable"
+    },
+    {
+     "end": 29.925,
+     "start": 29.612,
+     "text": "between"
+    },
+    {
+     "end": 30.975,
+     "start": 29.925,
+     "text": "providers"
+    },
+    {
+     "end": 31.175,
+     "start": 30.975,
+     "text": "."
+    },
+    {
+     "end": 31.425,
+     "start": 31.375,
+     "text": "A"
+    },
+    {
+     "end": 31.925,
+     "start": 31.425,
+     "text": "provider"
+    },
+    {
+     "end": 32.112,
+     "start": 31.925,
+     "text": "may"
+    },
+    {
+     "end": 32.425,
+     "start": 32.112,
+     "text": "serve"
+    },
+    {
+     "end": 32.588,
+     "start": 32.425,
+     "text": "it"
+    },
+    {
+     "end": 32.713,
+     "start": 32.588,
+     "text": "as"
+    },
+    {
+     "end": 32.825,
+     "start": 32.713,
+     "text": "an"
+    },
+    {
+     "end": 33.275,
+     "start": 32.825,
+     "text": "index"
+    },
+    {
+     "end": 33.513,
+     "start": 33.275,
+     "text": "over"
+    },
+    {
+     "end": 33.688,
+     "start": 33.513,
+     "text": "its"
+    },
+    {
+     "end": 33.95,
+     "start": 33.688,
+     "text": "own"
+    },
+    {
+     "end": 34.275,
+     "start": 33.95,
+     "text": "node's"
+    },
+    {
+     "end": 35.2,
+     "start": 34.275,
+     "text": "blocks"
+    },
+    {
+     "end": 35.4,
+     "start": 35.2,
+     "text": ","
+    },
+    {
+     "end": 35.75,
+     "start": 35.6,
+     "text": "from"
+    },
+    {
+     "end": 36.487,
+     "start": 35.75,
+     "text": "transaction"
+    },
+    {
+     "end": 37.275,
+     "start": 36.487,
+     "text": "identifier"
+    },
+    {
+     "end": 37.4,
+     "start": 37.275,
+     "text": "to"
+    },
+    {
+     "end": 37.725,
+     "start": 37.4,
+     "text": "block"
+    },
+    {
+     "end": 38.075,
+     "start": 37.725,
+     "text": "point"
+    },
+    {
+     "end": 38.15,
+     "start": 38.075,
+     "text": ","
+    },
+    {
+     "end": 38.513,
+     "start": 38.15,
+     "text": "instead"
+    },
+    {
+     "end": 38.588,
+     "start": 38.513,
+     "text": "of"
+    },
+    {
+     "end": 38.65,
+     "start": 38.588,
+     "text": "a"
+    },
+    {
+     "end": 38.975,
+     "start": 38.65,
+     "text": "second"
+    },
+    {
+     "end": 39.9,
+     "start": 38.975,
+     "text": "copy"
+    },
+    {
+     "end": 40.125,
+     "start": 39.9,
+     "text": ","
+    },
+    {
+     "end": 40.425,
+     "start": 40.325,
+     "text": "or"
+    },
+    {
+     "end": 40.612,
+     "start": 40.425,
+     "text": "keep"
+    },
+    {
+     "end": 40.713,
+     "start": 40.612,
+     "text": "a"
+    },
+    {
+     "end": 41.138,
+     "start": 40.713,
+     "text": "copy"
+    },
+    {
+     "end": 41.55,
+     "start": 41.138,
+     "text": "filtered"
+    },
+    {
+     "end": 41.737,
+     "start": 41.55,
+     "text": "by"
+    },
+    {
+     "end": 42.338,
+     "start": 41.737,
+     "text": "policy"
+    },
+    {
+     "end": 42.475,
+     "start": 42.338,
+     "text": "or"
+    },
+    {
+     "end": 43.062,
+     "start": 42.475,
+     "text": "address"
+    },
+    {
+     "end": 43.2,
+     "start": 43.062,
+     "text": "and"
+    },
+    {
+     "end": 43.875,
+     "start": 43.2,
      "text": "advertise"
     },
     {
-     "end": 40.9,
-     "start": 40.675,
+     "end": 44.1,
+     "start": 43.875,
      "text": "that"
     },
     {
-     "end": 41.95,
-     "start": 40.9,
+     "end": 45.15,
+     "start": 44.1,
      "text": "coverage"
     },
     {
-     "end": 42.175,
-     "start": 41.95,
+     "end": 45.375,
+     "start": 45.15,
      "text": "."
     }
    ]
