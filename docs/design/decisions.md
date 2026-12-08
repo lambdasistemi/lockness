@@ -142,6 +142,19 @@ Both guarantees also assume the state-output premises of the chosen route, that 
 
 The [history model section](../model/index.md#check-proof-free-history) lists the theorems with their premises, the seven scenarios, the three mutants and the named limits. No application fold, commitment scheme or wire encoding is part of the model; the encoding belongs to issue #17.
 
+## The chain-reading seam
+
+As an application developer, I write my chain reads once against the seam's operations and choose the provider when I open a session: a layer-zero provider whose answers stay unverified, or a Lockness ledger provider whose answers are checked against an anchor root I accept. My application code does not change, and no answer is reported as verified without its evidence. The seam is a set of operations and one data format, both owned by Lockness; applications consume them through `haskell-lockness` and every provider serves the same format. The [seam page](seam.md) defines the operations, the session rules, the evidence of version one and the reconciliation with Singular's interface.
+
+| Decision | Alternative | Why |
+| --- | --- | --- |
+| The seam lives in Lockness, with its operations taken from Singular's shape | Leave the seam in Singular as code | Two descriptions of one boundary drift; the shape already ships |
+| One data format that every provider serves | A format per provider | Providers stay interchangeable and the terminal checks one set of objects |
+| Layer zero is a first-class provider, and capabilities are data and types | Require every provider to bind points and serve evidence | A provider without snapshots or evidence is still useful and honestly unverified; a requirement the profile lacks fails when the session opens |
+| An operation without a proof route stays in the seam, always unverified; the tip is never verified and freshness comes from the anchor feed | Leave such operations out, or verify the tip through the provider | A provider can withhold newer blocks, and a later proof route moves an operation out of the class |
+| Version one is the UTxO set as two trees with a combined root, and history is walked by lineage without evidence | A proof for each transaction | Hash links prove every link; a frontier shortens the walk |
+| Providers refuse in five ways; terminal outcomes stay off the wire; an empty result inside coverage is an answer | Providers report evidence outcomes, or refuse every empty result | Evidence outcomes come from the terminal's own checks, and "not registered" depends on an answer |
+
 ## Claims and evidence boundaries
 
 | Design claim | Evidence boundary |
@@ -157,6 +170,7 @@ The [history model section](../model/index.md#check-proof-free-history) lists th
 | Ledger proofs authenticate their stated claims at a chainpoint | The ledger model proves unique-output/datum-root soundness under separate honest-root, witness, encoding, asset/datum and OneShot premises; membership alone does not establish uniqueness, completeness, canonicality or settlement |
 | Terminals learn every entry under a prefix, and a unique state output without trusting the minting policy | The model proves that an accepted all-entries claim lists exactly the selected point's ledger entries under the requested prefix, under honest-root correspondence, `CompletenessSound` and faithful encoding; and that an accepted state output is the only output carrying the asset, with no OneShot premise, under `CompletenessSound`, `AssetKeyLayout`, faithful encoding, sound asset and datum observations and an honest accepted root, when a completeness answer is present or the policy requires one; with a verifier configured and a session bound to the selected point, an answer carrying a completeness answer is never unverified; compiled mutants that drop the completeness check, take the prefix from the answer, check under the provider root, drop the ledger completeness check, ignore the requirement or revert the classification each break the proofs the gate names and a scenario; removing `CompletenessSound` yields a statement that is false on the real acceptance; all-entries claims have no verdict arm, and no proof format, key encoding, listing bound or implemented index |
 | Terminals accept transaction history without per-transaction proofs | The model proves, for every provider, that an accepted history rebuilds the honest committed state at the selected point under the state-output premises of either route, fold fidelity to an independent semantics, honest-history commitment and reachable-state root collision resistance, with no conclusion about the transaction list; and that the accepted relevant transactions are exactly the honest ones when the root is injective on histories instead; irrelevant transactions never change the outcome, with no premise; compiled mutants that remove the root comparison, read relevance from the whole answer or compare only the root's scheme each refute the guarantee they target and break its proof and a scenario; no application fold, commitment scheme, history encoding or implemented terminal |
+| Applications read the chain through one seam whatever the provider | A design record and a data format with a validated example corpus (issue #46); no Haskell seam, provider or transport delivered, and no model of the seam's operations |
 | Application services can reconstruct state and build proofs | Transaction-CBOR replay and dependency coverage still need application-specific evidence |
 
 ## What remains unproved
@@ -174,6 +188,9 @@ The [history model section](../model/index.md#check-proof-free-history) lists th
 - The invariance statement with the functional-content premise removed is copied by hand for its counterexample; its faithfulness is reviewed in issue #11.
 - The verdict carries no payload; the act step takes construction material from the offer acquired at the selected point, never from the verdict. A witness offered on an unbound session is never checked, and a terminal without a verifier reports unverified even when nothing is offered. The verified soundness and invariance statements are hand copies of the acceptance statements, reviewed in issue #11.
 - Settlement is modelled only as a guarantee conditional on continued ancestry and an abstract consensus model. How a light terminal derives its chain view from accepted anchor publications is an open contract owned by issue #17 and the implementation milestones, and no settlement depth or anchor count is chosen. Signatures or same-point anchor agreement alone do not establish settlement.
+- The seam hands three items to issue #35: a per-epoch protocol-parameters commitment, an era-history commitment beside it, and asset-prefix completeness for cardano-keri's uniqueness and absence of a checkpoint, with the key layout of lambdasistemi/cardano-utxo-csmt#242. Issue #35 has not recorded them yet.
+- The transport that carries the seam's operations (issue #14) is not defined, and the proof bytes' format belongs to the index implementation.
+- The seam's operations have no Lean model: sessions, answers and refusals are specified in a data format and a design page, not proved.
 
 ## Evidence available today
 
