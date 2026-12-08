@@ -23,7 +23,7 @@
       "pause": 400
     },
     {
-      "text": "The diagram reads from the application down to the answer's classification. The application asks for operations through haskell-lockness, which sends requests in the data format to whichever provider the session was opened on. The provider answers with an optional evidence object, or refuses. The terminal combines the answer with the roots and the freshness feed of its own anchors, then classifies the answer as verified, unverified or refused. The provider never sees a verdict, and the verdict is never part of the data.",
+      "text": "The diagram reads from the application down to the answer's classification. The application asks for operations through haskell-lockness, which sends requests in the data format to whichever provider the session was opened on. The provider answers, with evidence where the operation admits it, or refuses. The terminal combines the answer with the roots and the freshness feed of its own anchors, then classifies the answer as verified, unverified or refused. The provider never sees a verdict, and the verdict is never part of the data.",
       "pause": 400
     },
     {
@@ -41,7 +41,7 @@
       "pause": 400
     },
     {
-      "text": "In the data format they are data: the profile the provider declares, the binding of each session, and an optional witness on every answer.",
+      "text": "In the data format they are data: the profile the provider declares, the binding of each session, and an optional witness on the answers that admit one.",
       "pause": 300
     },
     {
@@ -67,11 +67,19 @@
       "pause": 400
     },
     {
-      "text": "The outputs operation takes one of seven query forms: outputs at an address, holding an asset, holding any asset of a policy, at a transaction input, carrying a reference script, and a union (any-of) or an intersection (all-of) of other queries. The next table gives each operation's inputs, the rule of the data format its answer follows, the evidence kind it can carry in version one, and its refusals beyond the ones every read can receive, which the next section lists.",
+      "text": "The outputs operation takes one of seven query forms: outputs at an address, holding an asset, holding any asset of a policy, at a transaction input, carrying a reference script, and a union (any-of) or an intersection (all-of) of other queries.",
       "pause": 400
     },
     {
-      "text": "Every answer carries an optional evidence object, and the terminal classifies it as verified, unverified or refused, as the verdict layer defines. The verdict is never part of the data. Answers are bound to the session's selected point, so the terminal can check them under the root it accepted for that point, and the operating context binds the network. Submitting a transaction stays outside the seam: it is not a read and it does not belong to a session.",
+      "text": "Every read answer is a map with the same fields: operation, session-id, the value, and, only where the operation admits one, a witness. A witness is a non-empty array of evidence objects, and the key is absent when an answer carries none. Three operations admit a witness: outputs, with the four version-one evidence kinds; protocol-parameters and network-time, whose kinds the format defines and no version-one provider serves. Every other answer has no witness key at all, and the format rejects one that has it. The next table gives each operation's inputs, the value of its answer, and whether it admits a witness.",
+      "pause": 400
+    },
+    {
+      "text": "Besides the refusals every read can receive, listed in the next section, acquisition can be refused unavailable-point, wrong-network or unavailable, and transactions refuses not-covered for an identifier outside the provider's archive instead of leaving a gap in the answer.",
+      "pause": 400
+    },
+    {
+      "text": "The terminal classifies an answer as verified, unverified or refused, as the verdict layer defines. The verdict is never part of the data. Answers are bound to the session's selected point, so the terminal can check them under the root it accepted for that point, and the operating context binds the network. Submitting a transaction stays outside the seam: it is not a read and it does not belong to a session.",
       "pause": 400
     }
   ],
@@ -99,7 +107,7 @@
       "pause": 500
     },
     {
-      "text": "Koios cannot bind a session to a point: every read answers at whatever tip Koios has, so several reads in one session may see different tips. It returns no evidence. It is still a valid, first-class provider, and the seam expresses it honestly. Its profile has binds-points false and no evidence kinds. It refuses a named point, its sessions are unbound, and every answer has no witness. The terminal classifies everything it reads from a layer-zero provider as unverified, for the reason that the session is unbound or that no witness came with the answer. The model has this as unbound_only_unverified, in the verdict section.",
+      "text": "Koios cannot bind a session to a point: every read answers at whatever tip Koios has, so several reads in one session may see different tips. It returns no evidence. It is still a valid, first-class provider, and the seam expresses it honestly. Its profile has binds-points false and no evidence kinds. It refuses a named point, its sessions are unbound, and every answer has no witness. The terminal classifies what it reads from a layer-zero provider as unverified. The model proves this as unbound_only_unverified (verdict section) for a session offered at the selected point and declared unbound, inside the operating context: the classification is unverified and acceptance never succeeds, for the reason that the session is unbound when a verifier is configured and that no verifier is configured otherwise. With a verifier configured, a selection on another network is refused before any read, even for an unbound offer.",
       "pause": 400
     },
     {
@@ -117,7 +125,7 @@
       "pause": 400
     },
     {
-      "text": "An application keeps its own model's permanent facts. A fact its model makes irreversible stays established once observed. In cardano-keri's registry a checkpoint that reached its terminal state is permanent: Singular's model proves it as step_preserves_terminal. A later read that shows the checkpoint live is a read at an older tip, never a revival. That conclusion is never verified in version one, because it rests on unverified reads.",
+      "text": "An application keeps its own model's permanent facts. A fact its model makes irreversible stays established once observed. In cardano-keri's registry a checkpoint that reached its terminal state is permanent: Singular's model proves it as step_preserves_terminal. A later read that shows the checkpoint live is not a revival. From that disagreement the application infers neither a revival, nor which read is newer, nor on which branch either was made: the read may come from another branch, or may be wrong. That conclusion is never verified in version one, because it rests on unverified reads.",
       "pause": 400
     }
   ],
@@ -175,7 +183,11 @@
       "pause": 500
     },
     {
-      "text": "Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, a body names its inputs by identifier, and a later valid transaction proves its inputs existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction. The client checks every link, including each transaction's validity flag.",
+      "text": "Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, a body names its inputs by identifier, and a later transaction that took effect proves its inputs existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction.",
+      "pause": 400
+    },
+    {
+      "text": "The identifier authenticates the body and nothing else. The validity flag is served beside the body and is not covered by the hash, so a body that matches its identifier says nothing about whether the transaction took effect. What establishes that a link took effect is the ledger state: an output proven live at the selected point existed, and so did every output spent by a later transaction in the walk, so the transaction that created each of them took effect. The served validity flag is material the client checks against that inference. It is never evidence by itself.",
       "pause": 400
     },
     {
@@ -183,7 +195,7 @@
       "pause": 400
     },
     {
-      "text": "A client that keeps a frontier of verified transaction ids stops the walk only on reaching a frontier item or a mint. A provider's statement that the client is up to date proves nothing; the form is that of issue #41.",
+      "text": "A client that keeps a frontier of transaction ids follows the rule of issue #41. Walking back by hash links from an output proven live at the selected point, it stops on each path only when it reaches an item of its frontier or a mint; a path that reaches neither continues. A provider's statement that the client is up to date proves nothing. A frontier item deeper than the security parameter is certain and never invalidated by a rollback. An application may also keep items inside the rollback window as a probable cache. If the walk from the new point reaches a probable item, the item is confirmed on the current branch and the walk may stop there. If the walk passes below it without meeting it, the item and all state derived from it are dropped. Correctness never depends on the probable cache: a miss only lengthens the walk. The frontier form of issue #41 is pending design work and has no theorem yet.",
       "pause": 400
     },
     {
@@ -201,7 +213,7 @@
       "pause": 500
     },
     {
-      "text": "The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs, because the client checks every transaction through the hash links. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.",
+      "text": "The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs: the client checks each body against its identifier and each link against the inputs the body names, and takes from the live and spent outputs which transactions took effect. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.",
       "pause": 400
     },
     {
@@ -215,7 +227,7 @@
       "pause": 500
     },
     {
-      "text": "A client that reads only current state needs one proof per query at the selected point and keeps nothing. A client that reads history keeps a frontier of verified transaction ids and walks, on each query, only the links its queries reach that are newer than its frontier. With a certain frontier deeper than the security parameter, that is the application's own activity inside the rollback window. Its cold start walks the whole lineage once.",
+      "text": "A client that reads only current state needs one proof per query at the selected point and keeps nothing. A client that reads history keeps a frontier of transaction ids. On each query it walks every path back from the output proven live at the selected point until the path reaches a frontier item or a mint, so the links it covers are those newer than the frontier items its paths reach, and a path that misses its frontier only lengthens the walk. With a certain frontier deeper than the security parameter, that is the application's own activity inside the rollback window. A client that also keeps probable items drops an item, and all state derived from it, when a new walk passes below it without reaching it; without that bookkeeping, the walk covers the links of the last security-parameter blocks on every query. Its cold start walks the whole lineage once.",
       "pause": 400
     }
   ],
@@ -225,7 +237,7 @@
       "pause": 500
     },
     {
-      "text": "Each operation maps to the capability list as supported, with the theorem and the proof route, or as unsupported, with the reason and what a consumer does instead: read the answer unverified, or refuse. Outputs split by query form and by guarantee: membership, completeness, uniqueness and absence. The first table below covers every operation; the second covers the reads cardano-keri needs. In both, a theorem name refers to the model.",
+      "text": "Each operation maps to the capability list as supported or unsupported. A supported row names what the Lean model proves, with its premises, only where a theorem states that very claim; otherwise the row names a proposed proof route and no theorem, because the model does not yet cover that wire operation. An unsupported row gives the reason and what a consumer does instead: read the answer unverified, or refuse. Outputs split by query form and by guarantee: membership, completeness, uniqueness and absence. The first table covers every operation; the second covers the reads cardano-keri needs. Theorem names refer to the model.",
       "pause": 400
     }
   ],
@@ -235,7 +247,7 @@
       "pause": 500
     },
     {
-      "text": "The registry reads one checkpoint per identifier, the list of live checkpoints and the endpoint board, payers' outputs, outputs by reference, published reference scripts, how its state token was minted, its request and state history, the inclusion of a transaction, the selected point and its time, fees, and whether a script credential is registered. The table says which of these Lockness supports.",
+      "text": "The registry reads one checkpoint per identifier, the list of live checkpoints and the endpoint board, payers' outputs, outputs by reference, published reference scripts, how its state token was minted, its request and state history, the inclusion of a transaction, the selected point and its time, fees, and whether a script credential is registered. The table says which of these Lockness supports, and by which route.",
       "pause": 400
     }
   ],
@@ -323,6 +335,6 @@
   ],
   "_source": {
     "file": "seam.md",
-    "sha256": "4d3b791625efaa5871cddf35093a7a9f94c67334eed3701e3408c91832aa2e36"
+    "sha256": "ad6e1cb398aaf14efae021f01cac1c1d91e9ae7c7a6bb17bdcd2d40922ac254e"
   }
 }

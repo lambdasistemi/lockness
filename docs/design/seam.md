@@ -12,7 +12,7 @@ Singular and cardano-keri read the chain only through the seam, in its Haskell f
 <div class="diagram"><a href="../diagrams/seam.png?v=6acff3494aa55f19"><img src="../diagrams/seam.png?v=6acff3494aa55f19" alt="Applications reach providers through the seam in Haskell; providers answer in the Lockness data format; the terminal combines each answer with roots from anchors and classifies it as verified, unverified or refused." width="444" loading="lazy"></a></div>
 <p class="diagram-links"><a href="../diagrams/seam.png?v=6acff3494aa55f19">Open full size</a> · <a href="../diagrams/seam.mmd?v=3830048ebf3a685e">Mermaid source</a></p>
 
-The diagram reads from the application down to the answer's classification. The application asks for operations through haskell-lockness, which sends requests in the data format to whichever provider the session was opened on. The provider answers with an optional evidence object, or refuses. The terminal combines the answer with the roots and the freshness feed of its own anchors, then classifies the answer as verified, unverified or refused. The provider never sees a verdict, and the verdict is never part of the data.
+The diagram reads from the application down to the answer's classification. The application asks for operations through haskell-lockness, which sends requests in the data format to whichever provider the session was opened on. The provider answers, with evidence where the operation admits it, or refuses. The terminal combines the answer with the roots and the freshness feed of its own anchors, then classifies the answer as verified, unverified or refused. The provider never sees a verdict, and the verdict is never part of the data.
 
 Singular's own ledger-provider interface is where the seam starts: a session acquired at one point, then reads within it. Lockness takes that shape, gives it one data format and one set of rules, and designs the proofs behind it. Two descriptions of one boundary would drift; this page is the description.
 
@@ -20,7 +20,7 @@ Singular's own ledger-provider interface is where the seam starts: a session acq
 
 Providers differ in two capabilities: binding a session to a chain point, which is taking a snapshot, and serving evidence, of which kinds. A provider declares them in its capability profile: whether it binds points (`binds-points`), which evidence kinds it serves (`evidence`), and whether a lineage answer may go beyond the first link (`walks-lineage`). A session carries its binding: bound to a slot and block hash, or unbound. A profile that does not bind points serves no evidence kind. The profile and the binding are data in the data format and types in the Haskell seam.
 
-- **In the data format** they are data: the profile the provider declares, the binding of each session, and an optional witness on every answer.
+- **In the data format** they are data: the profile the provider declares, the binding of each session, and an optional witness on the answers that admit one.
 - **In the Haskell seam** they are types. A session is typed by the profile its provider declares, so code written for any provider cannot assume a snapshot or evidence. A consumer that requires either gets a typed refusal when the session is opened, before any read. Singular's interface already does this for evidence, with a witness type parameter whose Koios instance is the empty type; point binding becomes a type parameter beside the witness type.
 - **Data-dependent availability** stays a run-time answer or an explicit refusal: which points a provider retains, what its coverage includes, when a lease expires. A type cannot say these, because they change while the session is open.
 
@@ -30,36 +30,40 @@ The session rules are those of [chainpoint sessions](chainpoints.md). A session 
 
 An application has twelve things it can ask. The first opens a session at the latest point or at a named point on a named network. The rest are reads within that session: outputs by query, protocol parameters, the tip, network time, the network the provider serves, whether a script is registered, the mint record of an asset, an asset's history over a height range, the inclusion of named transactions, transactions by identifier, and the lineage of an output.
 
-The outputs operation takes one of seven query forms: outputs at an address, holding an asset, holding any asset of a policy, at a transaction input, carrying a reference script, and a union (any-of) or an intersection (all-of) of other queries. The next table gives each operation's inputs, the rule of the data format its answer follows, the evidence kind it can carry in version one, and its refusals beyond the ones every read can receive, which the next section lists.
+The outputs operation takes one of seven query forms: outputs at an address, holding an asset, holding any asset of a policy, at a transaction input, carrying a reference script, and a union (any-of) or an intersection (all-of) of other queries.
 
-| Operation | Inputs | Answer (rule of the data format) | Evidence kind in version one | Refusals of its own |
-| --- | --- | --- | --- | --- |
-| acquire | network; the latest point or a named chain point | `session` | none | `unavailable-point`, `wrong-network`, `unavailable` |
-| outputs | an output query | `outputs-answer`: output entries, each a transaction input and the output's exact bytes | address membership or completeness, asset membership or completeness | none |
-| protocol-parameters | none | `protocol-parameters-answer` | none: the kind `protocol-parameters` is defined and served by no version-one provider | none |
-| tip | none | `tip-answer`: slot, block hash, height, block time | none, never | none |
-| network-time | none | `network-time-answer`: system start and era summaries | none: the kind `era-history` is defined and served by no version-one provider | none |
-| served-network | none | `served-network-answer` | none | none |
-| script-registered | a script hash | `script-registered-answer` | none | none |
-| mint-record | an asset | `mint-record-answer`: minting transaction, inputs it spent, current supply, or null | none | none |
-| history | an asset; optional first and last height | `history-answer`: blocks with their transactions and resolved inputs | none | none |
-| inclusion | transaction identifiers | `inclusion-answer`: one result per identifier, included with a chain point and confirmations, or not found | none | none |
-| transactions | transaction identifiers | `transactions-answer`: one transaction per identifier, in order | none | `not-covered` for an identifier outside the archive |
-| lineage | an output; the frontier the consumer already holds | `lineage-answer`: the transactions walking back from the one that created the output | none | none |
+Every read answer is a map with the same fields: `operation`, `session-id`, the `value`, and, only where the operation admits one, a `witness`. A witness is a non-empty array of evidence objects, and the key is absent when an answer carries none. Three operations admit a witness: `outputs`, with the four version-one evidence kinds; `protocol-parameters` and `network-time`, whose kinds the format defines and no version-one provider serves. Every other answer has no `witness` key at all, and the format rejects one that has it. The next table gives each operation's inputs, the value of its answer, and whether it admits a witness.
 
-Every answer carries an optional evidence object, and the terminal classifies it as verified, unverified or refused, as the [verdict layer](../model/index.md#classify-verdicts) defines. The verdict is never part of the data. Answers are bound to the session's selected point, so the terminal can check them under the root it accepted for that point, and the [operating context](../model/index.md#bind-the-operating-context) binds the network. Submitting a transaction stays outside the seam: it is not a read and it does not belong to a session.
+| Operation | Inputs | Value of the answer | Witness |
+| --- | --- | --- | --- |
+| acquire | network; the latest point or a named chain point | a session: identifier, network, binding and capability profile | none |
+| outputs | an output query | output entries, each a transaction input and the output's exact bytes; possibly none | tree evidence, one object per proof: address membership or completeness, asset membership or completeness |
+| protocol-parameters | none | the Conway protocol parameters, every one present | kind `protocol-parameters`, encodable and served by no version-one provider |
+| tip | none | slot, block hash, height and block time | never |
+| network-time | none | the system start and a non-empty list of era summaries | kind `era-history`, encodable and served by no version-one provider |
+| served-network | none | the network | none |
+| script-registered | a script hash | true or false | none |
+| mint-record | an asset | nothing, or the minting transaction, the inputs it spent and the current supply | none |
+| history | an asset; optional first and last height | blocks, each with its height, its chain point and non-empty transactions; each transaction carries its body, witness set, optional auxiliary data and validity flag, with the outputs it spends and the outputs it references resolved | none |
+| inclusion | a non-empty list of transaction identifiers | one result per identifier, in the order asked: included, with a chain point and confirmations, or not found | none |
+| transactions | a non-empty list of transaction identifiers | one transaction per identifier, in the order asked, each as its block holds it: body, witness set, optional auxiliary data and validity flag | none |
+| lineage | an output; the frontier of transaction identifiers the consumer already holds | the transactions walking back from the one that created the output, possibly none | none |
+
+Besides the refusals every read can receive, listed in the next section, acquisition can be refused `unavailable-point`, `wrong-network` or `unavailable`, and `transactions` refuses `not-covered` for an identifier outside the provider's archive instead of leaving a gap in the answer.
+
+The terminal classifies an answer as verified, unverified or refused, as the [verdict layer](../model/index.md#classify-verdicts) defines. The verdict is never part of the data. Answers are bound to the session's selected point, so the terminal can check them under the root it accepted for that point, and the [operating context](../model/index.md#bind-the-operating-context) binds the network. Submitting a transaction stays outside the seam: it is not a read and it does not belong to a session.
 
 ## Provider refusals
 
 A provider refuses in five ways, and only these five. A refusal answers a request instead of an answer.
 
-| Refusal | When it applies |
-| --- | --- |
-| `unavailable-point` | Acquisition at a named point the provider does not serve; any read on a bound session that expired, was released or was abandoned. It carries the point. |
-| `session-ended` | The same reads on an unbound session, which has no point to carry. |
-| `wrong-network` | Acquisition on a network the provider does not serve; it carries the asked and the served network. |
-| `not-covered` | An operation whose answer the provider's declared coverage does not include. |
-| `unavailable` | The provider cannot answer now. This is availability, never evidence. |
+| Refusal | Required fields | When it applies |
+| --- | --- | --- |
+| `unavailable-point` | `network`, `point` | Acquisition at a named point the provider does not serve; any read on a bound session that expired, was released or was abandoned. The point is the session's own. |
+| `session-ended` | `session-id` | The same reads on an unbound session, which has no point to carry. |
+| `wrong-network` | `asked`, `served` | Acquisition on a network the provider does not serve. |
+| `not-covered` | `operation` | An operation whose answer the provider's declared coverage does not include. |
+| `unavailable` | `reason` | The provider cannot answer now. This is availability, never evidence. |
 
 A provider that cannot cover a query refuses it `not-covered`. It never answers an empty list for a query it cannot cover. An empty result inside the provider's coverage is an answer, and whether it proves absence is the terminal's classification from the evidence, which is none for a layer-zero provider. This matters to cardano-keri: its "not registered" answer depends on an empty result that is an answer and not a refusal in disguise.
 
@@ -67,7 +71,7 @@ Two outcomes are not refusals of a provider. `no-root` and `evidence-failure` ar
 
 ## The layer-zero provider
 
-Koios cannot bind a session to a point: every read answers at whatever tip Koios has, so several reads in one session may see different tips. It returns no evidence. It is still a valid, first-class provider, and the seam expresses it honestly. Its profile has `binds-points` false and no evidence kinds. It refuses a named point, its sessions are unbound, and every answer has no witness. The terminal classifies everything it reads from a layer-zero provider as unverified, for the reason that the session is unbound or that no witness came with the answer. The model has this as `unbound_only_unverified`, in [the verdict section](../model/index.md#classify-verdicts).
+Koios cannot bind a session to a point: every read answers at whatever tip Koios has, so several reads in one session may see different tips. It returns no evidence. It is still a valid, first-class provider, and the seam expresses it honestly. Its profile has `binds-points` false and no evidence kinds. It refuses a named point, its sessions are unbound, and every answer has no witness. The terminal classifies what it reads from a layer-zero provider as unverified. The model proves this as `unbound_only_unverified` ([verdict section](../model/index.md#classify-verdicts)) for a session offered at the selected point and declared unbound, inside the operating context: the classification is unverified and acceptance never succeeds, for the reason that the session is unbound when a verifier is configured and that no verifier is configured otherwise. With a verifier configured, a selection on another network is refused before any read, even for an unbound offer.
 
 `lambdasistemi/koios-lockness` is that provider: it reads Koios and serves Lockness answers in the data format. Singular's Koios provider already behaves this way at revision 7d2baa05.
 
@@ -75,7 +79,7 @@ Koios cannot bind a session to a point: every read answers at whatever tip Koios
 
 Each read of an unbound session is a separate unverified observation at a point the provider does not name. No two reads are known to be at the same point or in order, so nothing follows from combining them that does not follow from each alone, and an absence in one read does not contradict a presence in another. For cardano-keri, a burned checkpoint must not reappear as live because two reads saw different tips.
 
-An application keeps its own model's permanent facts. A fact its model makes irreversible stays established once observed. In cardano-keri's registry a checkpoint that reached its terminal state is permanent: Singular's model proves it as `step_preserves_terminal`. A later read that shows the checkpoint live is a read at an older tip, never a revival. That conclusion is never verified in version one, because it rests on unverified reads.
+An application keeps its own model's permanent facts. A fact its model makes irreversible stays established once observed. In cardano-keri's registry a checkpoint that reached its terminal state is permanent: Singular's model proves it as `step_preserves_terminal`. A later read that shows the checkpoint live is not a revival. From that disagreement the application infers neither a revival, nor which read is newer, nor on which branch either was made: the read may come from another branch, or may be wrong. That conclusion is never verified in version one, because it rests on unverified reads.
 
 ## Operations without a proof route
 
@@ -99,11 +103,13 @@ Each provider chooses which points it retains and advertises them: every block o
 
 ## History without evidence: lineage walks
 
-Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, a body names its inputs by identifier, and a later valid transaction proves its inputs existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction. The client checks every link, including each transaction's validity flag.
+Every historical fact Singular and cardano-keri read is reached by walking a lineage back from an output proven live at the selected point. A transaction identifier is the hash of its body, a body names its inputs by identifier, and a later transaction that took effect proves its inputs existed. For a token minted once in quantity one, the lineage from the live output to the mint is complete by construction.
+
+The identifier authenticates the body and nothing else. The validity flag is served beside the body and is not covered by the hash, so a body that matches its identifier says nothing about whether the transaction took effect. What establishes that a link took effect is the ledger state: an output proven live at the selected point existed, and so did every output spent by a later transaction in the walk, so the transaction that created each of them took effect. The served validity flag is material the client checks against that inference. It is never evidence by itself.
 
 The `transactions` and `lineage` operations therefore serve plain material, with no evidence and never a completeness claim. The provider serves transactions by identifier and may keep its own unproven indexes, from transaction to block, from asset to the transactions that moved it, and from output to the transaction that spent it, so that it can answer a whole lineage in one round trip. It may stop anywhere, and the client continues with `transactions`. The profile's `walks-lineage` tells a consumer before reading whether one round trip can serve a lineage.
 
-A client that keeps a frontier of verified transaction ids stops the walk only on reaching a frontier item or a mint. A provider's statement that the client is up to date proves nothing; the form is that of issue #41.
+A client that keeps a frontier of transaction ids follows the rule of issue #41. Walking back by hash links from an output proven live at the selected point, it stops on each path only when it reaches an item of its frontier or a mint; a path that reaches neither continues. A provider's statement that the client is up to date proves nothing. A frontier item deeper than the security parameter is certain and never invalidated by a rollback. An application may also keep items inside the rollback window as a probable cache. If the walk from the new point reaches a probable item, the item is confirmed on the current branch and the walk may stop there. If the walk passes below it without meeting it, the item and all state derived from it are dropped. Correctness never depends on the probable cache: a miss only lengthens the walk. The frontier form of issue #41 is pending design work and has no theorem yet.
 
 Uniqueness holds for cardano-keri. Every lineage cardano-keri walks starts at a single mint of quantity one, checked in the Singular model it pins at revision d69ab005. A key moves only from unknown to active to terminal (`refusal` in `lean/Singular/Model/Fold.lean`). Terminal is permanent (`step_preserves_terminal`). At most one active token exists per key (`Consistent`). The registry state token is named from a seed input its minting transaction spends. A different registry is a different policy, so a separate lineage.
 
@@ -111,51 +117,52 @@ Questions about "ever" are left out: whether an asset was ever minted, every tra
 
 ## The transaction archive
 
-The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs, because the client checks every transaction through the hash links. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.
+The largest store is the provider's archive of transactions, served by identifier for lineage walks. It needs no proofs: the client checks each body against its identifier and each link against the inputs the body names, and takes from the live and spent outputs which transactions took effect. It is immutable once deeper than the security parameter, so it is content-addressed, cacheable and shareable between providers. A provider may serve it as an index over its own node's blocks, from transaction identifier to block point, instead of a second copy, or keep a copy filtered by policy or address and advertise that coverage.
 
 Transactions are stored as they appear in blocks: redeemers sit in the witness set, committed by the body's script-data hash, and the validity flag is the block's. Coverage is declared, and a transaction outside it is refused `not-covered`; a missing transaction is never a gap in the answer.
 
 ## What a light client costs
 
-A client that reads only current state needs one proof per query at the selected point and keeps nothing. A client that reads history keeps a frontier of verified transaction ids and walks, on each query, only the links its queries reach that are newer than its frontier. With a certain frontier deeper than the security parameter, that is the application's own activity inside the rollback window. Its cold start walks the whole lineage once.
+A client that reads only current state needs one proof per query at the selected point and keeps nothing. A client that reads history keeps a frontier of transaction ids. On each query it walks every path back from the output proven live at the selected point until the path reaches a frontier item or a mint, so the links it covers are those newer than the frontier items its paths reach, and a path that misses its frontier only lengthens the walk. With a certain frontier deeper than the security parameter, that is the application's own activity inside the rollback window. A client that also keeps probable items drops an item, and all state derived from it, when a new walk passes below it without reaching it; without that bookkeeping, the walk covers the links of the last security-parameter blocks on every query. Its cold start walks the whole lineage once.
 
 ## Mapping to the capability list
 
-Each operation maps to the capability list as supported, with the theorem and the proof route, or as unsupported, with the reason and what a consumer does instead: read the answer unverified, or refuse. Outputs split by query form and by guarantee: membership, completeness, uniqueness and absence. The first table below covers every operation; the second covers the reads cardano-keri needs. In both, a theorem name refers to [the model](../model/index.md).
+Each operation maps to the capability list as supported or unsupported. A supported row names what the Lean model proves, with its premises, only where a theorem states that very claim; otherwise the row names a proposed proof route and no theorem, because the model does not yet cover that wire operation. An unsupported row gives the reason and what a consumer does instead: read the answer unverified, or refuse. Outputs split by query form and by guarantee: membership, completeness, uniqueness and absence. The first table covers every operation; the second covers the reads cardano-keri needs. Theorem names refer to [the model](../model/index.md).
 
-| Read | Status | Theorem and proof route, or reason and what a consumer does |
-| --- | --- | --- |
-| Outputs at an address, membership | Supported | `verifyLedger_sound`; address tree, combined root |
-| Outputs at an address, completeness | Supported | `accept_entries_sound` under `CompletenessSound`; address prefix in the address tree |
-| Outputs holding an asset or a policy, membership | Supported | Asset tree, combined root |
-| Outputs holding an asset or a policy, completeness, uniqueness and absence | Supported once the asset key layout is fixed | `verifyLedger_required_complete_sound` and `accept_entries_sound` on the asset or policy prefix, under `CompletenessSound` and `AssetKeyLayout`; the layout is an item for issue #35 and lambdasistemi/cardano-utxo-csmt#242 |
-| Outputs at a transaction input | Supported | Membership in the address tree; the terminal checks the input in the key |
-| Outputs carrying a reference script, existence | Supported | Membership; the terminal checks the script hash |
-| Outputs carrying a reference script, non-existence | Unsupported | Issue #39; the consumer treats an empty answer as not found by this provider |
-| Any-of and all-of | As their members | A union or an intersection is complete only if every member is |
-| protocol-parameters, network-time | Unsupported in version one | No anchored commitment yet; the consumer reads them unverified, since a wrong value only makes the ledger reject the transaction (construction on unverified data, issue #10); later supported by the per-epoch commitments, an item for issue #35 |
-| tip | Unsupported always | No route proves a point is the latest; freshness comes from the anchor feed |
-| served-network | Unsupported as a provider claim | The terminal's operating context binds the network (`out_of_context_refused`, issue #30) |
-| script-registered | Unsupported in version one | The stake class of issue #35, lambdasistemi/cardano-stake-csmt; the consumer reads it unverified |
-| mint-record | Unsupported as an answer | Verified route: outputs holding the asset with asset evidence, then the lineage to the mint checked by hash links; supply from asset completeness |
-| history | Unsupported per item | Verified route: proof-free history against the application root (`accept_history_state_sound`, issue #34; suffix form, issue #41) |
-| inclusion | Unsupported in version one | No transaction tree. A transaction whose created output is proven live is included at or before the selected point; confirmations stay unverified; settlement is the terminal's own observation (issue #10) |
-| transactions, lineage | No evidence needed | Each transaction is checked by its identifier, the hash of its body, and each link by the inputs it names; supported as proof-free material under hash collision resistance |
+| Read | Status | What the model proves | Proposed route, reason, or what a consumer does |
+| --- | --- | --- | --- |
+| Outputs at an address, membership | Supported by a proposed route | No theorem states it for this operation; `verifyLedger_sound` concerns the policy's unique state output and its datum root | Membership proof in the address tree under the combined root |
+| Outputs at an address, completeness | Supported | `accept_entries_sound`: an accepted all-entries claim lists exactly the entries under the requested prefix, under an honest accepted root, faithful encoding, `CompletenessSound` and a key layout in which the prefix matches the query, which the address layout of cardano-utxo-csmt gives | Address prefix in the address tree |
+| Outputs holding an asset or a policy, membership | Supported by a proposed route | No theorem states it for this operation | Membership proof in the asset tree under the combined root |
+| Outputs holding an asset, uniqueness and absence | Supported once the asset key layout is fixed | `verifyLedger_required_complete_sound`: after the state output carrying the policy's asset verifies, it is the only output carrying it, under `CompletenessSound`, `AssetKeyLayout`, faithful encoding, sound observations and an honest accepted root. `accept_entries_sound` on the asset prefix lists exactly the entries under it, and absence is an empty listing under a layout in which the prefix matches the query, never a failed lookup | The layout is an item for issue #35 and lambdasistemi/cardano-utxo-csmt#242; until then the consumer reads the answer unverified |
+| Outputs holding any asset of a policy, completeness | Supported once the asset key layout is fixed | `accept_entries_sound` on the policy prefix, under the same premises. A policy listing can hold several assets in several outputs, so it does not prove a unique output | Policy prefix in the asset tree |
+| Outputs at a transaction input | Supported by a proposed route | No theorem states it | Membership in the address tree; the terminal checks the input in the key |
+| Outputs carrying a reference script, existence | Supported by a proposed route | No theorem states it | Membership proof, and the terminal checks the script hash |
+| Outputs carrying a reference script, non-existence | Unsupported | None | Issue #39; the consumer treats an empty answer as not found by this provider |
+| Any-of and all-of | As their members | As their members | A union or an intersection is complete only if every member is |
+| protocol-parameters, network-time | Unsupported in version one | None | No anchored commitment yet; the consumer reads them unverified, since a wrong value only makes the ledger reject the transaction (construction on unverified data, issue #10); later supported by the per-epoch commitments, an item for issue #35 |
+| tip | Unsupported always | None | No route proves a point is the latest; freshness comes from the anchor feed |
+| served-network | Unsupported as a provider claim | `out_of_context_refused`: out of context, acceptance refuses before reading the provider | The terminal's operating context binds the network (issue #30) |
+| script-registered | Unsupported in version one | None | The stake class of issue #35, lambdasistemi/cardano-stake-csmt; the consumer reads it unverified |
+| mint-record | Unsupported as an answer | None for the answer | Proposed route: outputs holding the asset with asset evidence, then the lineage to the mint; supply from asset completeness, once its layout is fixed |
+| history | Unsupported per item | `accept_history_state_sound`: the reconstructed state is the honest state under its premises, and nothing is concluded about the transaction list. Exactly the honest relevant transactions need `accept_history_sequence_sound` and its history-commitment premise | Proof-free history against the application root (issue #34); the suffix and frontier form of issue #41 is pending and is not evidence |
+| inclusion | Unsupported in version one | None | No transaction tree. A transaction whose created output is proven live is included at or before the selected point; confirmations stay unverified; settlement is the terminal's own observation (issue #10) |
+| transactions, lineage | No evidence needed | None | Each body is checked against its identifier, the hash of the body, and each link against the inputs the body names, under hash collision resistance. That a transaction took effect follows from a live or spent output it created, never from the served validity flag |
 
 ### Reads cardano-keri needs
 
-The registry reads one checkpoint per identifier, the list of live checkpoints and the endpoint board, payers' outputs, outputs by reference, published reference scripts, how its state token was minted, its request and state history, the inclusion of a transaction, the selected point and its time, fees, and whether a script credential is registered. The table says which of these Lockness supports.
+The registry reads one checkpoint per identifier, the list of live checkpoints and the endpoint board, payers' outputs, outputs by reference, published reference scripts, how its state token was minted, its request and state history, the inclusion of a transaction, the selected point and its time, fees, and whether a script credential is registered. The table says which of these Lockness supports, and by which route.
 
 | What cardano-keri reads | Operation | Guarantee needed | Status |
 | --- | --- | --- | --- |
-| The checkpoint of one identifier | outputs holding the checkpoint asset | membership; uniqueness; absence, to report "not registered" | Membership supported. Uniqueness and absence supported under `CompletenessSound` and `AssetKeyLayout` once the asset key layout is fixed (issue #35, cardano-utxo-csmt#242); until then they are read unverified |
-| The list of live checkpoints | outputs at the checkpoint address | completeness of the address set | Supported: address-prefix completeness |
-| The endpoint board | outputs at the board marker address | completeness, since a hidden entry changes the watchability grade | Supported: address-prefix completeness |
-| Payer outputs for a transaction | outputs at the payer address | membership; the ledger revalidates the spend | Supported; construction on unverified data is issue #10 |
-| Published reference scripts | outputs carrying a reference script | existence | Existence supported; non-existence unsupported (issue #39) |
-| An output by reference | outputs at a transaction input | membership | Supported |
-| How the registry state token was minted | mint-record of an asset | the minting transaction; supply 0 means burned | Unsupported as an answer; verified through outputs and lineage, supply from asset completeness |
-| The registry's request and state history | history of an asset over a height range | complete history checked against the application root | Unsupported per item; verified by proof-free history (issues #34 and #41) |
+| The checkpoint of one identifier | outputs holding the checkpoint asset | membership; uniqueness; absence, to report "not registered" | Membership by a proposed route; `verifyLedger_sound` proves the policy's unique state output under the one-shot and witness premises. Uniqueness and absence by `verifyLedger_required_complete_sound` and `accept_entries_sound`, once the asset key layout is fixed (issue #35, cardano-utxo-csmt#242); until then read unverified |
+| The list of live checkpoints | outputs at the checkpoint address | completeness of the address set | Supported: `accept_entries_sound` on the address prefix |
+| The endpoint board | outputs at the board marker address | completeness, since a hidden entry changes the watchability grade | Supported: `accept_entries_sound` on the address prefix |
+| Payer outputs for a transaction | outputs at the payer address | membership; the ledger revalidates the spend | Proposed route; construction on unverified data is issue #10 |
+| Published reference scripts | outputs carrying a reference script | existence | Existence by a proposed route; non-existence unsupported (issue #39) |
+| An output by reference | outputs at a transaction input | membership | Proposed route |
+| How the registry state token was minted | mint-record of an asset | the minting transaction; supply 0 means burned | Unsupported as an answer; proposed route through outputs and lineage, supply from asset completeness |
+| The registry's request and state history | history of an asset over a height range | complete history checked against the application root | Unsupported per item; the reconstructed state by `accept_history_state_sound`, the exact transactions only under `accept_history_sequence_sound` and its commitment premise; the frontier form of issue #41 is pending |
 | Whether a transaction is on chain, and how deep | inclusion | inclusion and confirmations | Unsupported in version one; settlement is issue #10 |
 | The selected point and its time | tip, network-time, served-network | an accepted anchor root at the selected point; network binding | Tip unsupported always; network time unsupported in version one; network bound by the operating context; freshness from the terminal's anchor feed |
 | Fees and execution budgets | protocol-parameters | the parameters in force at the selected point | Unsupported in version one; read unverified |
@@ -192,8 +199,10 @@ Every difference between Singular's interface at revision 7d2baa053 and the seam
 | `servedNetwork`, `scriptRegistered`, `inclusion` | The same operations | Adopted |
 | `mintRecord` | The same operation, unverified in version one; verifiable through outputs and lineage | Adopted |
 | `history`, a stream of blocks | An array of history blocks; paging is left to the transport | Singular change in representation |
+| `HistoryBlock`, which holds a height and its transactions | A block also carries its chain point; a height cannot recover the block hash across forks | Singular change: the point is new |
 | `HistoryFailure` checks | Consumer-side | Singular change: they leave the provider |
 | `HistoricalTransaction` identifier and created outputs | Derived by the consumer from the transaction bytes, not carried | Singular change |
+| `historicalCbor` and `historicalTx`, the standalone transaction | The block's own components as byte strings: body, witness set, optional auxiliary data, and one validity flag. Wrapping the standalone transaction encoding does not satisfy the format | Singular change |
 | `Evidenced w a` | The answer's value with an optional witness | Adopted |
 | `SessionBinding` | The binding, bound or unbound | Adopted |
 | The witness type parameter | The same | Adopted |
@@ -223,7 +232,7 @@ The table records each seam decision with the alternative it rejected and the re
 | An operation without a proof route stays in the seam, always unverified | Leave it out of the seam | Consumers need these reads, and a later proof route moves them out of the class |
 | The tip is never verified; freshness comes from the anchor feed | Verify the tip through the provider | A provider can withhold newer blocks |
 | Version one is the UTxO set with two trees and one combined root | One tree, or a root per tree | Both address and asset questions are answered, and the anchor signs one value per block |
-| History by lineage walks, without evidence | A proof for each transaction | Hash links already prove every link; a frontier shortens the walk |
+| History by lineage walks, without evidence | A proof for each transaction | Hash links authenticate each body and live or spent outputs show which transactions took effect; a frontier shortens the walk |
 | Providers refuse in five ways; terminal outcomes stay off the wire | Providers send `no-root` and `evidence-failure` | Those outcomes come from the terminal's own roots and checks |
 | An empty result inside coverage is an answer | Refuse every empty result | cardano-keri's "not registered" depends on an answer that is not a refusal |
 

@@ -152,7 +152,7 @@ As an application developer, I write my chain reads once against the seam's oper
 | One data format that every provider serves | A format per provider | Providers stay interchangeable and the terminal checks one set of objects |
 | Layer zero is a first-class provider, and capabilities are data and types | Require every provider to bind points and serve evidence | A provider without snapshots or evidence is still useful and honestly unverified; a requirement the profile lacks fails when the session opens |
 | An operation without a proof route stays in the seam, always unverified; the tip is never verified and freshness comes from the anchor feed | Leave such operations out, or verify the tip through the provider | A provider can withhold newer blocks, and a later proof route moves an operation out of the class |
-| Version one is the UTxO set as two trees with a combined root, and history is walked by lineage without evidence | A proof for each transaction | Hash links prove every link; a frontier shortens the walk |
+| Version one is the UTxO set as two trees with a combined root, and history is walked by lineage without evidence | A proof for each transaction | Hash links authenticate each body, and a live or spent output shows that its creating transaction took effect, which the validity flag served beside the body does not; a frontier shortens the walk |
 | Providers refuse in five ways; terminal outcomes stay off the wire; an empty result inside coverage is an answer | Providers report evidence outcomes, or refuse every empty result | Evidence outcomes come from the terminal's own checks, and "not registered" depends on an answer |
 
 ## Claims and evidence boundaries
