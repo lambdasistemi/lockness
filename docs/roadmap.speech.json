@@ -37,7 +37,7 @@
       "pause": 400
     },
     {
-      "text": "Specify per-block publication, branch correction and how a terminal recognizes that a previously accepted chainpoint was abandoned. What a terminal's cache does across a rollback is modelled in the cached frontier section: a certain cached item stays canonical after a rollback of at most the security parameter, and a probable entry is kept only when the next walk reaches its item. The wire form of the correction belongs to issue #17. Define the evidence needed to establish continued ancestry and an explicit settlement condition for irreversible effects. Several anchors agreeing at one point does not supply settlement.",
+      "text": "Specify per-block publication, branch correction and how a terminal recognizes that a previously accepted chainpoint was abandoned. What a terminal's cache does across a rollback is modelled in the cached frontier section: a certain cached item stays canonical after a rollback of at most the security parameter, and a probable entry is kept only when the next walk reaches its item. What the terminal keeps of an application's history after a rollback of a kept item is modelled in the suffix history section: the newest kept item whose inclusion check passes against the accepted root is kept, every newer one is dropped with its state, and the suffix is folded from the chosen item alone. The wire form of the correction belongs to issue #17. Define the evidence needed to establish continued ancestry and an explicit settlement condition for irreversible effects. Several anchors agreeing at one point does not supply settlement.",
       "pause": 400
     },
     {
@@ -169,6 +169,6 @@
   ],
   "_source": {
     "file": "roadmap.md",
-    "sha256": "4a0ac96f22e848d09c3f4c28b1f63b640ef7eeb3aeef22aae39a72481b072c87"
+    "sha256": "10ff1cb379f41f355e888a021dc57af873e5bede8cb3cc487a072254039205fd"
   }
 }
