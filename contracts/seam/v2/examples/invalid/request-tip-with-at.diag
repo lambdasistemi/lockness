@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example request-tip: adds a chain position to a tip request /
+{"operation": "tip", "network": 42, "at": ["tip"]}

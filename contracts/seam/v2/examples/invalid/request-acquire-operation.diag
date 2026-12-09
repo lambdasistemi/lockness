@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example request-tip: replaces the operation name tip with acquire /
+{"operation": "acquire", "network": 42}

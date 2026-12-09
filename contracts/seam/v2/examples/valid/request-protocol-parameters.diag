@@ -1,0 +1,2 @@
+/ Request of protocol-parameters at a named point: the parameters in force. /
+{"operation": "protocol-parameters", "network": 42, "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}]}

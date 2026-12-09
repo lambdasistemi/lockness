@@ -1,0 +1,7 @@
+/ INVALID. Changes the valid example request-mint-record: replaces the operation name with one the format does not define /
+{
+  "operation": "mint-history",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "asset": {"policy": h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0', "name": h'434845434b504f494e54'}
+}

@@ -1,0 +1,12 @@
+/ Answer of profile for a layer-zero provider: binds-points false, no evidence kind, no lineage walk. /
+{
+  "operation": "profile",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "version": 2,
+    "binds-points": false,
+    "evidence": [],
+    "walks-lineage": false
+  }
+}

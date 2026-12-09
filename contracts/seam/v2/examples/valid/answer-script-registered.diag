@@ -1,0 +1,2 @@
+/ Answer of script-registered read at a named point: true. /
+{"operation": "script-registered", "network": 42, "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}], "value": true}

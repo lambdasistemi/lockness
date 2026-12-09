@@ -12,7 +12,7 @@ The project proposition is Web2 scaling with explicit trust management: applicat
 
 1. Documentation, specifications, vision and acceptance outrank implementation. Code is regenerable from a good record; the record is not regenerable from code. Every change updates its documentation in the same diff. Acceptance is stated in user-visible terms before code; scope reductions must not erase the record.
 2. Data provision and trust provision are distinct. Clients explicitly select trusted publishers and verify evidence before using facts.
-3. A session never silently changes chainpoint. Network, slot, block hash, commitment identity and version must be unambiguous.
+3. No read silently changes chainpoint. Every request names its network, a read of state names a chain point or the tip, and every answer states the point it was read at: for a state read the point asked, or the point a tip request resolved to, for an archive read the provider's archive position at the time of the read, for a provider read the provider's tip. Network, slot, block hash, commitment identity and version must be unambiguous.
 4. Ledger services remain application independent. Preserve transaction information; application libraries interpret its meaning.
 5. Proof construction may be delegated. Verification, exact claim binding and the client's trust policy may not be replaced by provider assertions.
    Both ledger providers and `lockness-applications` services are untrusted for correctness. A ledger proof authenticates the UTxO and datum that carry an application root; application proofs may authenticate values carrying further roots. Every link and its interpretation must be checked before the terminal consumes a descendant claim.

@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example refusal-not-covered: replaces the operation with submit, which is outside the seam /
+{"refusal": "not-covered", "operation": "submit"}

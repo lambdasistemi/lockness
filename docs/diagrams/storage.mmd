@@ -17,7 +17,7 @@ config:
     mergeEdges: false
 ---
 flowchart TB
-    S[Session at chainpoint P]:::terminal -->|Pins| V[Retained index roots]:::ledger
+    S[Read at chainpoint P]:::terminal -->|Served from| V[Index roots held for P]:::ledger
     V -->|Resolves| R[Content references]:::ledger
     R -->|Fetch by hash| C[Immutable content]:::neutral
     V -->|Membership witness| W[Data + proof response]:::ledger

@@ -1,0 +1,2 @@
+/ Answer of served-network: the network magic, read at a tip the provider does not name. /
+{"operation": "served-network", "network": 42, "at": ["tip"], "value": 42}

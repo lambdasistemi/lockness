@@ -1,0 +1,2 @@
+/ Request of profile naming only its network: the capability profile, a provider read. /
+{"operation": "profile", "network": 42}

@@ -195,7 +195,7 @@
       "pause": 500
     },
     {
-      "text": "As an application developer, I write my chain reads once against the seam's operations and choose the provider when I open a session: a layer-zero provider whose answers stay unverified, or a Lockness ledger provider whose answers are checked against an anchor root I accept. My application code does not change, and no answer is reported as verified without its evidence. The seam is a set of operations and one data format, both owned by Lockness; applications consume them through haskell-lockness and every provider serves the same format. The seam page defines the operations, the session rules, the evidence of version one and the reconciliation with Singular's interface.",
+      "text": "As an application developer, I write my chain reads once against the seam's operations and choose the provider: a layer-zero provider whose answers stay unverified, or a Lockness ledger provider whose answers are checked against an anchor root I accept. I ask each state read at a chain point I name, or at the tip when my provider cannot name points, and every answer tells me the point it was read at: for a state read the point I asked, or the point my tip request resolved to, for an archive read the provider's archive position at that time, for a provider read the provider's tip. My application code does not change, and no answer is reported as verified without its evidence. The seam is a set of operations and one data format, both owned by Lockness; applications consume them through haskell-lockness and every provider serves the same format. The seam page defines the operations, the point each read names, the evidence of version one and the reconciliation with Singular's interface.",
       "pause": 400
     }
   ],
@@ -239,7 +239,7 @@
       "pause": 300
     },
     {
-      "text": "A session whose selected block leaves the canonical branch of the terminal's chain view is abandoned, and its reads are refused at its own point. Bounded retention, leases and rollback notices on the wire remain unresolved.",
+      "text": "A read at a chain point the provider does not hold is refused unavailable-point, at the point asked, and so is a read that finishes after its point retired. Whether a point is still on the canonical branch is the terminal's own decision, from its own chain view, and does not depend on what the provider holds. The model of this refusal is restated with the point-bound reads of issue #58. Which points a provider holds, how its cursors move, bounded retention and rollback notices on the wire remain unresolved.",
       "pause": 300
     },
     {
@@ -247,7 +247,7 @@
       "pause": 300
     },
     {
-      "text": "Every application link is checked against one fixed query, and a session carries one ledger answer. Per-link queries are reviewed in issue #11; several ledger queries per session belong to later wire contracts.",
+      "text": "Every application link is checked against one fixed query, and the model carries one ledger answer. Per-link queries are reviewed in issue #11; several ledger queries at one point belong to later wire contracts.",
       "pause": 300
     },
     {
@@ -255,7 +255,7 @@
       "pause": 300
     },
     {
-      "text": "The verdict carries no payload; the act step takes construction material from the offer acquired at the selected point, never from the verdict. A witness offered on an unbound session is never checked, and a terminal without a verifier reports unverified even when nothing is offered. The verified soundness and invariance statements are hand copies of the acceptance statements, reviewed in issue #11.",
+      "text": "The verdict carries no payload; the act step takes construction material from the offer read at the selected point, never from the verdict. A witness offered by a provider that names no point is never checked, and a terminal without a verifier reports unverified even when nothing is offered. The verified soundness and invariance statements are hand copies of the acceptance statements, reviewed in issue #11.",
       "pause": 300
     },
     {
@@ -275,7 +275,7 @@
       "pause": 300
     },
     {
-      "text": "The seam's operations have no Lean model: sessions, answers and refusals are specified in a data format and a design page, not proved.",
+      "text": "The seam's operations have no Lean model: answers and refusals are specified in a data format and a design page, not proved.",
       "pause": 300
     }
   ],
@@ -301,7 +301,7 @@
       "pause": 400
     },
     {
-      "text": "The inspected Koios asset query and Blockfrost API do not expose the required shared chainpoint session contract for the relevant UTxO queries. This is a finding about those published interfaces, not their internal database capabilities.",
+      "text": "The inspected Koios asset query and Blockfrost API do not expose the required shared chainpoint read contract for the relevant UTxO queries. This is a finding about those published interfaces, not their internal database capabilities.",
       "pause": 400
     },
     {
@@ -311,6 +311,6 @@
   ],
   "_source": {
     "file": "decisions.md",
-    "sha256": "29068824da9dfdb7b394a35a37d3eea131bbff863c9e94e905edc2191b0b73cd"
+    "sha256": "9f9cc450a53f0acb92634e0b6225637f6f86035deefc3c7d5d3053cc1720112d"
   }
 }

@@ -1,0 +1,2 @@
+/ Request of tip naming only its network: a provider read, so no point. /
+{"operation": "tip", "network": 42}

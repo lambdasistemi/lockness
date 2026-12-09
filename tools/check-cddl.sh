@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Validate the version-one seam corpus against contracts/seam/v1/seam.cddl.
-# Usage: ./tools/check-cddl.sh [--root DIR] [--write]
+# Validate the seam corpora (versions one and two) against their CDDL.
+# Usage: ./tools/check-cddl.sh [--root DIR] [--write]  (no --root: v1 and v2)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec nix shell --impure --quiet --expr '

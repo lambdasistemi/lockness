@@ -1,0 +1,2 @@
+/ Request of served-network naming only its network: a provider read, so no point. /
+{"operation": "served-network", "network": 42}

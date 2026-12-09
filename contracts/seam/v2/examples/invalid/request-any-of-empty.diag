@@ -1,0 +1,7 @@
+/ INVALID. Changes the valid example request-outputs-any-of: replaces the two queries of the any-of with an empty array /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "query": ["any-of", []]
+}

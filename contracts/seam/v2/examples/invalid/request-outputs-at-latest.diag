@@ -1,0 +1,7 @@
+/ INVALID. Changes the valid example request-outputs-address: replaces the chain position with the word latest /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["latest"],
+  "query": ["address", h'61abababababababababababababababababababababababababababab']
+}

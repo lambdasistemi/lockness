@@ -1,0 +1,10 @@
+/ Answer of points: two held points. The first is a cursor that moves every block, so its next move is one block away; the second last moved two hours ago and next moves in 120 blocks, estimated at 2400 seconds. /
+{
+  "operation": "points",
+  "network": 42,
+  "at": ["tip"],
+  "value": [
+    {"point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}, "since-moved": 0, "next-move": {"blocks": 1, "seconds": 20}},
+    {"point": {"slot": 100000, "block-hash": h'b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2'}, "since-moved": 7200, "next-move": {"blocks": 120, "seconds": 2400}}
+  ]
+}

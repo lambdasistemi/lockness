@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example refusal-unavailable: replaces the refusal tag with session-ended /
+{"refusal": "session-ended", "reason": "backend is catching up"}

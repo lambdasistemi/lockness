@@ -1,0 +1,6 @@
+/ INVALID. Changes the valid example request-outputs-address: removes the chain position of an outputs request /
+{
+  "operation": "outputs",
+  "network": 42,
+  "query": ["address", h'61abababababababababababababababababababababababababababab']
+}

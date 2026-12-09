@@ -1,0 +1,14 @@
+/ Answer of mint-record read at a named point: minting transaction, the inputs it spent, current supply. /
+{
+  "operation": "mint-record",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": {
+    "mint-tx": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce9a',
+    "spent": [
+      {"tx-id": h'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1', "index": 0},
+      {"tx-id": h'a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2', "index": 1}
+    ],
+    "supply": 1
+  }
+}

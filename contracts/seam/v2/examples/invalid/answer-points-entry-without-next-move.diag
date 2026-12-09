@@ -1,0 +1,10 @@
+/ INVALID. Changes the valid example answer-points: removes next-move from the first held point /
+{
+  "operation": "points",
+  "network": 42,
+  "at": ["tip"],
+  "value": [
+    {"point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}, "since-moved": 0},
+    {"point": {"slot": 100000, "block-hash": h'b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2'}, "since-moved": 7200, "next-move": {"blocks": 120, "seconds": 2400}}
+  ]
+}

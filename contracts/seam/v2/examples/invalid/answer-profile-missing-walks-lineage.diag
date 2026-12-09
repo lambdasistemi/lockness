@@ -1,0 +1,11 @@
+/ INVALID. Changes the valid example answer-profile-layer-zero: removes walks-lineage from the capability profile /
+{
+  "operation": "profile",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "version": 2,
+    "binds-points": false,
+    "evidence": []
+  }
+}

@@ -1,0 +1,25 @@
+/ Answer of network-time read at a tip the provider does not name: a past era and the current era, whose end is null; no witness. /
+{
+  "operation": "network-time",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "system-start": 1654041600000,
+    "eras": [
+      {
+        "start": {"time": 0, "slot": 0, "epoch": 0},
+        "end": {"time": 345600000, "slot": 86400, "epoch": 4},
+        "epoch-size": 21600,
+        "slot-length": 20000,
+        "safe-zone": 4320
+      },
+      {
+        "start": {"time": 345600000, "slot": 86400, "epoch": 4},
+        "end": null,
+        "epoch-size": 432000,
+        "slot-length": 1000,
+        "safe-zone": 129600
+      }
+    ]
+  }
+}

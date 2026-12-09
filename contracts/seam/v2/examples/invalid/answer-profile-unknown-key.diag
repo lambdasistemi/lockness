@@ -1,0 +1,13 @@
+/ INVALID. Changes the valid example answer-profile-layer-zero: adds a key the format does not define to a profile /
+{
+  "operation": "profile",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "version": 2,
+    "binds-points": false,
+    "evidence": [],
+    "walks-lineage": false,
+    "provider": "example"
+  }
+}
