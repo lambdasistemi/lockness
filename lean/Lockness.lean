@@ -81,3 +81,9 @@ import Lockness.Counterexamples.SuffixFixtures
 import Lockness.Counterexamples.SuffixRefutation
 import Lockness.Tests.Suffix
 import Lockness.Sim.Suffix
+import Lockness.Windows
+import Lockness.WindowsProofs
+import Lockness.Counterexamples.WindowsFixtures
+import Lockness.Counterexamples.WindowsRefutation
+import Lockness.Tests.Windows
+import Lockness.Sim.Windows

@@ -202,4 +202,16 @@ usage_failure 'unknown history-suffix scenario' history-suffix unknown
 usage_failure 'history-suffix <accepted|not-extending|other-branch|unlinked|rollback-discard|keep-excluded>' history-suffix
 stage lake env bash checks/suffix-mutations.sh
 echo "SUFFIX-GATE passed journeys=6 state=accepted-suffix-from-reached-kept-state-rebuilds-honest-state sequence=kept-history-followed-by-accepted-suffix-is-honest-under-hash-chain-and-head-commitment refusal=start-and-link rollback=newest-confirmed-kept-item-chosen-and-fold-from-its-state-only mutations=root-check-removed,link-check-removed,inclusion-check-removed,start-check-removed"
+stage lake env lean Lockness/Tests/Windows.lean
+stage lake env lean Lockness/Counterexamples/WindowsRefutation.lean
+stage lake exe lockness-sim anchors agreeing
+stage lake exe lockness-sim anchors lagging-anchor
+stage lake exe lockness-sim anchors single-publisher-quorum
+stage lake exe lockness-sim anchors disjoint-windows
+stage lake exe lockness-sim anchors untrusted-window
+stage lake exe lockness-sim anchors tie
+usage_failure 'unknown anchors scenario' anchors unknown
+usage_failure 'anchors <agreeing|lagging-anchor|single-publisher-quorum|disjoint-windows|untrusted-window|tie>' anchors
+stage lake env bash checks/windows-mutations.sh
+echo "WINDOWS-GATE passed journeys=6 view=points-every-key-of-an-accepted-set-of-trusted-keys-publishes selection=newest-common-point-tie-refused quorum=single-publisher-excluded limit=freshness-of-the-slowest-anchor-of-the-accepted-set mutations=trusted-filter-removed,candidate-check-replaced,first-point-selected,agreed-point-dropped,always-refusing-selector,deduplication-removed"
 echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only lineage=walk-complete-from-live-output-to-mint frontier=cached-walk-equals-walk-to-mints verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"
