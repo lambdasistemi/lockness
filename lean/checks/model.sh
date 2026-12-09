@@ -190,4 +190,16 @@ usage_failure 'unknown frontier scenario' frontier unknown
 usage_failure 'frontier <frontier-equals-mints|stop-on-claim|certain-after-rollback|probable-reached|probable-unreached|keep-unreached>' frontier
 stage lake env bash checks/frontier-mutations.sh
 echo "FRONTIER-GATE passed journeys=6 equivalence=frontier-walk-plus-cached-ids-behind-reached-items-equals-walk-to-mints-under-body-hash-binding-only items=id-with-branch stop=terminal-frontier-never-provider-claim certain=point-deeper-than-k-survives-rollback-of-at-most-k probable=reconcile-keeps-only-reached-entries mutations=stop-read-from-provider,body-hash-check-removed,unreached-entries-kept,certain-bound-weakened"
+stage lake env lean Lockness/Tests/Suffix.lean
+stage lake env lean Lockness/Counterexamples/SuffixRefutation.lean
+stage lake exe lockness-sim history-suffix accepted
+stage lake exe lockness-sim history-suffix not-extending
+stage lake exe lockness-sim history-suffix other-branch
+stage lake exe lockness-sim history-suffix unlinked
+stage lake exe lockness-sim history-suffix rollback-discard
+stage lake exe lockness-sim history-suffix keep-excluded
+usage_failure 'unknown history-suffix scenario' history-suffix unknown
+usage_failure 'history-suffix <accepted|not-extending|other-branch|unlinked|rollback-discard|keep-excluded>' history-suffix
+stage lake env bash checks/suffix-mutations.sh
+echo "SUFFIX-GATE passed journeys=6 state=accepted-suffix-from-reached-kept-state-rebuilds-honest-state sequence=kept-history-followed-by-accepted-suffix-is-honest-under-hash-chain-and-head-commitment refusal=start-and-link rollback=newest-confirmed-kept-item-chosen-and-fold-from-its-state-only mutations=root-check-removed,link-check-removed,inclusion-check-removed,start-check-removed"
 echo "MODEL-GATE passed sources=${#modules[@]} proofs=kernel-checked scenarios=root-session-ledger-app-verdict-context-effect-completeness completeness=accepted-root-and-requested-prefix-only lineage=walk-complete-from-live-output-to-mint frontier=cached-walk-equals-walk-to-mints verdict=no-promotion context=network-and-scheme-refused effect=verified-bound-and-settled-only settlement=conditional-on-continued-ancestry-and-consensus messages=abstract-binding lifecycle=repeated-expiry-release-abandon signatures=abstract app-proofs=abstract completeness-proofs=abstract deployment=unestablished"
