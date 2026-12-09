@@ -83,7 +83,7 @@
       "pause": 400
     },
     {
-      "text": "Not yet modelled: the record's shape on the wire and its retention by the terminal. Anchor windows per fork, the first part of issue #41, stay open.",
+      "text": "Not yet modelled: the record's shape on the wire and its retention by the terminal. How a terminal derives its chain view from what several anchors publish is modelled in the chain view from anchor windows: the points whose trusted endorsers an agreement policy accepts, with the newest one selected, given each anchor's recent points as input. Assembling those windows from accepted anchor publications, and the act step's reading of the selected point, stay open.",
       "pause": 400
     }
   ],
@@ -111,7 +111,7 @@
       "pause": 300
     },
     {
-      "text": "Which history/reference queries are bounded by the point, and how is incomplete archive coverage reported? The lower bound is modelled: a lineage or history walk goes back from the selected point until a path reaches an item of the terminal's own frontier, a mint, a transaction with no effective inputs, or inputs that do not carry the token, as the cached frontier states. Reporting incomplete archive coverage stays open, and so do three things the model does not yet cover: suffix history from a cached state, rollback of a cached item by a membership query, and anchor windows per fork.",
+      "text": "Which history/reference queries are bounded by the point, and how is incomplete archive coverage reported? The lower bound is modelled: a lineage or history walk goes back from the selected point until a path reaches an item of the terminal's own frontier, a mint, a transaction with no effective inputs, or inputs that do not carry the token, as the cached frontier states. A walk that starts from a kept item and extends to the new tip, and the rollback of a kept item by a membership query, are modelled in suffix history from a kept item. Reporting incomplete archive coverage stays open, and so does the act step's reading of the chain view that anchor windows give.",
       "pause": 300
     },
     {
@@ -125,6 +125,6 @@
   ],
   "_source": {
     "file": "chainpoints.md",
-    "sha256": "8328dd5c8fe3ae4c918b1346938ce48454793327e1dd3828f5562287c10c6ee1"
+    "sha256": "fe4ea3c0838a32ec18381a790ed76dc5c9b18ead486e1ff1e2fb84310a7aa5bc"
   }
 }
