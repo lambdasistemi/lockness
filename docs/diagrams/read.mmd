@@ -1,0 +1,20 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: "Helvetica, Arial, sans-serif"
+    fontSize: "15px"
+    primaryColor: "#e6effc"
+    primaryBorderColor: "#416dad"
+    primaryTextColor: "#203a63"
+    lineColor: "#475569"
+---
+stateDiagram-v2
+    direction TB
+    [*] --> AskedAtPoint: Read at a named chainpoint
+    [*] --> AskedAtTip: Read at the tip
+    AskedAtPoint --> Answered: Provider holds the chainpoint
+    AskedAtPoint --> Refused: Chainpoint not held or retired before the read finished
+    AskedAtTip --> Answered: Provider reads at its tip
+    Answered --> [*]: Answer states the network and the point
+    Refused --> [*]: Unavailable point with network and chainpoint, ask again at a held one

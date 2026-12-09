@@ -1,11 +1,11 @@
 {
-  "chainpoint-sessions": [
+  "chainpoint-reads": [
     {
-      "text": "Chainpoint sessions.",
+      "text": "Chainpoint reads.",
       "pause": 500
     },
     {
-      "text": "As a terminal, make several dependent reads and paginate results from one selected ledger state, even while the provider follows new blocks. If that state cannot be served, receive a named refusal rather than a silently newer answer.",
+      "text": "As a terminal, I read ledger state at a chainpoint I name, make several dependent reads and paginate results at that one point, even while the provider follows new blocks, and every answer tells me the point it was read at. If the provider no longer holds that point, I receive a named refusal rather than a silently newer answer, and I ask again at a point it holds.",
       "pause": 400
     }
   ],
@@ -15,29 +15,37 @@
       "pause": 500
     },
     {
-      "text": "The terminal first intersects accepted anchor publications with the ledger provider's advertised retained views and history coverage. It selects one network, chainpoint and compatible commitment scheme that satisfy its action policy, then asks the provider to acquire that exact view. The anchor continues publishing independently; it does not negotiate sessions.",
+      "text": "The terminal first intersects accepted anchor publications with the points the ledger provider reports holding (the points read) and its history coverage. It selects one network, chainpoint and compatible commitment scheme that satisfy its action policy, then reads at that exact point. The anchor continues publishing independently; it does not negotiate reads.",
       "pause": 400
     },
     {
-      "text": "Availability can change between discovery and acquisition. Acquisition either confirms the selected view and lease or explicitly refuses it. With no usable overlap, the terminal waits, changes provider or explicitly selects another acceptable chainpoint. It never combines answers from different points or searches combinations of already-fetched data. The discovery wire format remains open; this handshake is required. See the proof-composition sequence.",
+      "text": "Availability can change between discovery and the read. A read at a point the provider holds is answered at that point. A read at a point it no longer holds is refused unavailable-point, with the network and the point. With no usable overlap, the terminal waits, changes provider or explicitly selects another acceptable chainpoint, and asks again. It never combines answers from different points or searches combinations of already-fetched data. The discovery wire format remains open; this step is required. See the proof-composition sequence.",
       "pause": 400
     }
   ],
-  "session-contract": [
+  "read-contract": [
     {
-      "text": "Session contract.",
+      "text": "Read contract.",
       "pause": 500
     },
     {
-      "text": "Use chainpoint throughout Lockness. This corresponds to Cardano API's ChainPoint: either genesis or a slot number paired with a block-header hash. The network is separate context and must also be bound by the protocol. A slot number alone does not identify a chainpoint across competing branches.",
+      "text": "Use chainpoint throughout Lockness. This corresponds to Cardano API's ChainPoint: either genesis or a slot number paired with a block-header hash. The network is separate context and every request names it, so the protocol binds it. A slot number alone does not identify a chainpoint across competing branches.",
       "pause": 400
     },
     {
-      "text": "A session token binds reads to the network, selected chainpoint and a retained view; it is not a source of trust. A chainpoint names a chain position, a view exposes state at that position, and a session retains access under a lease. The terminal verifies results against its separately accepted commitment. Different providers may issue different tokens for the same chainpoint. Whether sessions can be acquired at genesis remains a service-contract decision.",
+      "text": "A request for state names the network and either a chainpoint or the tip. The answer states the network and the chainpoint it was read at, or that it was read at a tip the provider does not name. Nothing is kept between two reads: a terminal that wants several answers at one chainpoint names that chainpoint in each request, and each answer states it, so the terminal checks each one under the commitment it accepted for that chainpoint, whatever reads came before. A chainpoint names a chain position; the provider holds a chainpoint while a cursor at that position exists, and reports its held chainpoints with the seconds since each cursor last moved or jumped and when it next moves, exact in blocks and estimated in seconds. The terminal verifies results against its separately accepted commitment. A witness appears only on an answer that names its chainpoint, and is checked under the commitment accepted for that chainpoint. A request made at the tip may be answered at a chainpoint the provider names; the answer states that chainpoint and may carry a witness. A provider that cannot name its tip answers with the tip, and that answer carries none. Whether reads can be made at genesis remains a service-contract decision.",
       "pause": 400
     },
     {
-      "text": "Retention and lease limits are not yet fixed. The design must bound resource use without evicting an active view contrary to its advertised contract. A rollback does not turn a block hash into a different block. When the selected block leaves the canonical branch of the terminal's chain view, the session becomes abandoned. Every further read is refused at the session's own chainpoint, never answered from another point, and an abandoned session has no outgoing transition. Only an active session is abandoned; an expired or closed session already refuses its reads. Under the continued-ancestry hypothesis, with the consensus model admitting the present view, a point that is not canonical in that view never carries an external effect. Transaction construction does not read the chain, so a claim verified while the point was canonical may still be used to build a transaction, which Cardano revalidates against its actual ledger state; no new material is read from the abandoned session. No automatic chainpoint substitution is allowed.",
+      "text": "A cursor that jumps retires the chainpoint it held. A read that finishes after its chainpoint retired is refused unavailable-point at the chainpoint asked, never answered from another one. The refusal is the whole outcome of that read; the terminal asks again at a held chainpoint. A read at the tip is never refused for its chainpoint.",
+      "pause": 400
+    },
+    {
+      "text": "Which chainpoints a ledger provider holds and how its cursors move are not fixed yet. The design must bound resource use without dropping a held chainpoint contrary to what the provider reports. A rollback does not turn a block hash into a different block. Whether the block of a chainpoint is still on the canonical branch is the terminal's own decision, made from its own chain view; it does not depend on what a provider holds, and a provider may still hold and answer a chainpoint the terminal has set aside. The refusal depends only on the provider's own availability: a read at a chainpoint the provider does not hold, including one retired while the read was running, is refused unavailable-point with the chainpoint asked, never answered from another one. Under the continued-ancestry hypothesis, with the consensus model admitting the present view, a point that is not canonical in the terminal's view never carries an external effect. Transaction construction does not read the chain, so a claim verified while the point was canonical may still be used to build a transaction, which Cardano revalidates against its actual ledger state; the terminal reads no new material at a chainpoint it has set aside. No automatic chainpoint substitution is allowed.",
+      "pause": 400
+    },
+    {
+      "text": "The reads by transaction identifier, the transactions and the lineage of an output, name no chainpoint in the request. They read the transaction archive, which is content-addressed, so a chainpoint adds nothing. Their answers state the provider's archive position at the time of the read, which binds no snapshot and carries no witness, and an identifier the archive does not hold is answered not found as of that position, never refused and never a proof of absence. The reads of the provider itself answer with the provider's tip.",
       "pause": 400
     }
   ],
@@ -99,15 +107,15 @@
       "pause": 500
     },
     {
-      "text": "What retention and lease policy bounds storage and prevents resource exhaustion?",
+      "text": "What retention policy bounds storage and prevents resource exhaustion, and how do the cursors that hold chainpoints move?",
       "pause": 300
     },
     {
-      "text": "Which roots and indexes are captured atomically in a view?",
+      "text": "Which roots and indexes are captured atomically at a held chainpoint?",
       "pause": 300
     },
     {
-      "text": "Which wire format exposes retained views and anchor publications for the required discovery handshake?",
+      "text": "Which wire format exposes anchor publications for the required discovery step? The held chainpoints themselves are reported by the points read.",
       "pause": 300
     },
     {
@@ -119,12 +127,12 @@
       "pause": 300
     },
     {
-      "text": "The first formal design slice should model acquisition, reads, rollback, expiry and eviction before optimizing physical storage.",
+      "text": "The first formal design slice should model reads at a named chainpoint, the refusal of a chainpoint not held, rollback and retirement before optimizing physical storage.",
       "pause": 400
     }
   ],
   "_source": {
     "file": "chainpoints.md",
-    "sha256": "fe4ea3c0838a32ec18381a790ed76dc5c9b18ead486e1ff1e2fb84310a7aa5bc"
+    "sha256": "f6dced30c1864020e35030cf03657e3b864e032af3e3e99658fb12fe4864f5c8"
   }
 }

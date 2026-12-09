@@ -5,11 +5,11 @@
       "pause": 500
     },
     {
-      "text": "As an application developer (Singular, cardano-keri), I write my chain reads once against the seam's operations. I choose the provider when I open a session: koios-lockness, whose answers stay unverified, or a Lockness ledger provider, whose answers are checked against an anchor root I accept. My application code does not change, and no answer is ever reported as verified without its evidence.",
+      "text": "As an application developer (Singular, cardano-keri), I write my chain reads once against the seam's operations. I ask each state read at a chain point I name, or at the tip when my provider cannot name points, and every answer tells me the point it was read at. I choose the provider: koios-lockness, whose answers stay unverified, or a Lockness ledger provider, whose answers are checked against an anchor root I accept. I open, keep and lose nothing between two reads. My application code does not change, and no answer is ever reported as verified without its evidence.",
       "pause": 400
     },
     {
-      "text": "As a provider or seam implementer, I read the same page and learn what my implementation must accept: the capability profile I declare, the session rules, the data format I serve and the acceptance of the seam in Haskell.",
+      "text": "As a provider or seam implementer, I read the same page and learn what my implementation must accept: the capability profile I publish, the points I hold and report, the reads I serve at them, the data format I serve and the acceptance of the seam in Haskell.",
       "pause": 400
     }
   ],
@@ -19,41 +19,45 @@
       "pause": 500
     },
     {
-      "text": "Singular and cardano-keri read the chain only through the seam, in its Haskell form, the repository lambdasistemi/haskell-lockness. Providers serve the Lockness data format: lambdasistemi/koios-lockness is the first, a layer-zero provider over Koios; a Lockness ledger provider follows, with evidence; any third party can serve the same format, so providers are interchangeable. The seam's operations and its data format are Lockness contracts, written in the CDDL of version one, with an example corpus (issue #46). How a consumer sends an operation to a provider is the transport, which is deferred to issue #14: until it is defined, the shared types are the contract. Verification depends only on the data and its evidence, never on the transport.",
+      "text": "Singular and cardano-keri read the chain only through the seam, in its Haskell form, the repository lambdasistemi/haskell-lockness. Providers serve the Lockness data format: lambdasistemi/koios-lockness is the first, a layer-zero provider over Koios; a Lockness ledger provider follows, with evidence; any third party can serve the same format, so providers are interchangeable. The seam's operations and its data format are Lockness contracts, written in the CDDL of version two, with an example corpus (issues #46 and #58). Version one, which had sessions, stays beside it unchanged. How a consumer sends an operation to a provider is the transport, which is deferred to issue #14: until it is defined, the shared types are the contract. Verification depends only on the data and its evidence, never on the transport.",
       "pause": 400
     },
     {
-      "text": "The diagram reads from the application down to the answer's classification. The application asks for operations through haskell-lockness, which sends requests in the data format to whichever provider the session was opened on. The provider answers, with evidence where the operation admits it, or refuses. The terminal combines the answer with the roots and the freshness feed of its own anchors, then classifies the answer as verified, unverified or refused. The provider never sees a verdict, and the verdict is never part of the data.",
+      "text": "The diagram reads from the application down to the answer's classification. The application asks for operations through haskell-lockness, which sends requests in the data format to the provider the application chose. Every request names its network, and a read of state names a chain point or the tip. The provider answers, with evidence where the operation admits it and the answer is bound to a named point, or refuses. Every answer to a read of state says the point it was read at. The terminal combines the answer with the roots and the freshness feed of its own anchors, then classifies the answer as verified, unverified or refused. The provider never sees a verdict, and the verdict is never part of the data.",
       "pause": 400
     },
     {
-      "text": "Singular's own ledger-provider interface is where the seam starts: a session acquired at one point, then reads within it. Lockness takes that shape, gives it one data format and one set of rules, and designs the proofs behind it. Two descriptions of one boundary would drift; this page is the description.",
+      "text": "Singular's own ledger-provider interface is where the seam starts: its operations and the shapes of their answers. Lockness takes them, gives them one data format and one set of rules, and designs the proofs behind them. Where that interface acquires a session at one point and then reads within it, the seam names the point in each state read instead, and every answer states the point it was read at. Two descriptions of one boundary would drift; this page is the description.",
       "pause": 400
     }
   ],
-  "sessions-binding-and-the-capability-profile": [
+  "reads-points-and-the-capability-profile": [
     {
-      "text": "Sessions, binding and the capability profile.",
+      "text": "Reads, points and the capability profile.",
       "pause": 500
     },
     {
-      "text": "Providers differ in two capabilities: binding a session to a chain point, which is taking a snapshot, and serving evidence, of which kinds. A provider declares them in its capability profile: whether it binds points (binds-points), which evidence kinds it serves (evidence), and whether a lineage answer may go beyond the first link (walks-lineage). A session carries its binding: bound to a slot and block hash, or unbound. A profile that does not bind points serves no evidence kind. The profile and the binding are data in the data format and types in the Haskell seam.",
+      "text": "Providers differ in two capabilities: naming chain points, which is serving reads at points they hold, and serving evidence, of which kinds. A provider publishes them as its capability profile, which is an ordinary query (profile): whether it binds points (binds-points), which evidence kinds it serves (evidence), and whether a lineage answer may go beyond the first link (walks-lineage). A profile that does not bind points serves no evidence kind. The profile is data in the data format and a type in the Haskell seam.",
       "pause": 400
     },
     {
-      "text": "In the data format they are data: the profile the provider declares, the binding of each session, and an optional witness on the answers that admit one.",
+      "text": "In the data format it is data: the profile the provider answers with, the points it reports holding (points), the network and point each answer states, and an optional witness on the answers that admit one.",
       "pause": 300
     },
     {
-      "text": "In the Haskell seam they are types. A session is typed by the profile its provider declares, so code written for any provider cannot assume a snapshot or evidence. A consumer that requires either gets a typed refusal when the session is opened, before any read. Singular's interface already does this for evidence, with a witness type parameter whose Koios instance is the empty type; point binding becomes a type parameter beside the witness type.",
+      "text": "In the Haskell seam it is a type. A provider is typed by the profile it publishes, so code written for any provider cannot assume points or evidence. A consumer that requires either reads the profile before any other read and refuses a provider whose profile lacks it. Singular's interface already does this for evidence, with a witness type parameter whose Koios instance is the empty type; point binding becomes a type parameter beside the witness type.",
       "pause": 300
     },
     {
-      "text": "Data-dependent availability stays a run-time answer or an explicit refusal: which points a provider retains, what its coverage includes, when a lease expires. A type cannot say these, because they change while the session is open.",
+      "text": "Data-dependent availability stays a run-time answer or an explicit refusal: which points a provider holds, what its coverage includes. A type cannot say these, because they change while the application runs.",
       "pause": 300
     },
     {
-      "text": "The session rules are those of chainpoint sessions. A session requested at a point either becomes active or is refused as unavailable; an active session serves repeated reads, then expires, is closed or is abandoned when its selected block leaves the canonical branch. Acquisition never substitutes another point: the session's point is the requested one, a theorem of the model (acquire_no_substitution, in the session section of the model). A read on an expired, closed or abandoned bound session is refused unavailable-point and carries the session's own point. An unbound session has no point to carry, so its reads are refused session-ended.",
+      "text": "A read names what it reads at. Every request names its network. A read of state also names a chain point, or the tip for a provider that cannot name points; the seven state reads are the outputs, the protocol parameters, the network time, whether a script is registered, the mint record of an asset, an asset's history and the inclusion of transactions. The answer states the network and the point it was read at, or that the read was at a tip the provider does not name. A terminal therefore checks an answer under the root it accepted for the point the answer states, whatever reads came before it. The rules for choosing and keeping points are those of chainpoint reads. A read at a point the provider does not hold, or one that finishes after its point retired, is refused unavailable-point and carries the network and the point; the provider never answers from another point, and the client asks again at a point the provider holds. A read at the tip is never refused for its point. Nothing is opened before a read and nothing is released after it.",
+      "pause": 400
+    },
+    {
+      "text": "The reads by transaction identifier, transactions and lineage, name no point in the request: they read the transaction archive, which is content-addressed, not a snapshot. Their answers state the provider's archive position at the time of the read, which binds no snapshot and carries no witness, and an identifier the archive does not hold is answered \"not found\" as of that point, never refused and never a proof of absence. The reads of the provider itself, tip, served-network, profile and points, name no point either, and their answers state the provider's tip. The points read lists each point the provider holds with the seconds since the cursor holding it last moved or jumped, and when that cursor next moves: the number of blocks exactly, and the seconds as an estimate at about twenty seconds per block. A cursor that advances every block, the tip and the stable point, has one block to its next move. The size of a jump is not reported. Which points a ledger provider retains and how its cursors move are decided with the provider, not here; the seam fixes only how held points are reported.",
       "pause": 400
     }
   ],
@@ -63,7 +67,7 @@
       "pause": 500
     },
     {
-      "text": "An application has twelve things it can ask. The first opens a session at the latest point or at a named point on a named network. The rest are reads within that session: outputs by query, protocol parameters, the tip, network time, the network the provider serves, whether a script is registered, the mint record of an asset, an asset's history over a height range, the inclusion of named transactions, transactions by identifier, and the lineage of an output.",
+      "text": "An application has thirteen things it can ask, all reads, in three classes. The state reads name a point or the tip: outputs by query, protocol parameters, network time, whether a script is registered, the mint record of an asset, an asset's history over a height range, and the inclusion of named transactions. The archive reads name no point: transactions by identifier, and the lineage of an output. The provider reads name no point either: the tip, the network the provider serves, the capability profile, and the points the provider holds. Every request also names its network.",
       "pause": 400
     },
     {
@@ -71,15 +75,15 @@
       "pause": 400
     },
     {
-      "text": "Every read answer is a map with the same fields: operation, session-id, the value, and, only where the operation admits one, a witness. A witness is a non-empty array of evidence objects, and the key is absent when an answer carries none. Three operations admit a witness: outputs, with the four version-one evidence kinds; protocol-parameters and network-time, whose kinds the format defines and no version-one provider serves. Every other answer has no witness key at all, and the format rejects one that has it. The next table gives each operation's inputs, the value of its answer, and whether it admits a witness.",
+      "text": "Every answer is a map holding operation, network, at and the value, and, only where the operation admits one, a witness. at is the point the provider read at, or the tip when it read at a tip it does not name: for a state read the point asked, or the point a tip request resolved to; for an archive read the provider's archive position at the time of the read; for a provider read the provider's tip. A witness is a non-empty array of evidence objects, and the key is absent when an answer carries none. Three operations admit a witness: outputs, with the four tree evidence kinds; protocol-parameters and network-time, whose kinds the format defines and no provider serves yet. A witness appears only on a state-read answer that names its point: the format rejects one on an answer whose point is the tip, which is the answer of a provider that cannot name its tip. A request made at the tip may be answered at a point the provider names, and that answer may carry a witness. Every other answer has no witness key at all, and the format rejects one that has it. The next table gives each operation's inputs besides its network, the value of its answer, and whether it admits a witness.",
       "pause": 400
     },
     {
-      "text": "Besides the refusals every read can receive, listed in the next section, acquisition can be refused unavailable-point, wrong-network or unavailable, and transactions refuses not-covered for an identifier outside the provider's archive instead of leaving a gap in the answer.",
+      "text": "Besides the refusals every read can receive, listed in the next section, a state read is refused unavailable-point when its point is not held. An identifier the archive does not hold is not a refusal: transactions answers it not found in its place, so the answer has no gap, and lineage answers not found when the archive does not hold the transaction that created the output.",
       "pause": 400
     },
     {
-      "text": "The terminal classifies an answer as verified, unverified or refused, as the verdict layer defines. The verdict is never part of the data. Answers are bound to the session's selected point, so the terminal can check them under the root it accepted for that point, and the operating context binds the network. Submitting a transaction stays outside the seam: it is not a read and it does not belong to a session.",
+      "text": "The terminal classifies an answer as verified, unverified or refused, as the verdict layer defines. The verdict is never part of the data. Answers to state reads state their point, so the terminal can check them under the root it accepted for that point, and the operating context binds the network. Submitting a transaction stays outside the seam: it is not a read.",
       "pause": 400
     }
   ],
@@ -89,7 +93,7 @@
       "pause": 500
     },
     {
-      "text": "A provider refuses in five ways, and only these five. A refusal answers a request instead of an answer.",
+      "text": "A provider refuses in four ways, and only these four. A refusal answers a request instead of an answer.",
       "pause": 400
     },
     {
@@ -107,7 +111,7 @@
       "pause": 500
     },
     {
-      "text": "Koios cannot bind a session to a point: every read answers at whatever tip Koios has, so several reads in one session may see different tips. It returns no evidence. It is still a valid, first-class provider, and the seam expresses it honestly. Its profile has binds-points false and no evidence kinds. It refuses a named point, its sessions are unbound, and every answer has no witness. The terminal classifies what it reads from a layer-zero provider as unverified. The model proves this as unbound_only_unverified (verdict section) for a session offered at the selected point and declared unbound, inside the operating context: the classification is unverified and acceptance never succeeds, for the reason that the session is unbound when a verifier is configured and that no verifier is configured otherwise. With a verifier configured, a selection on another network is refused before any read, even for an unbound offer.",
+      "text": "Koios cannot name a point: every read answers at whatever tip Koios has, so several reads may see different tips. It returns no evidence. It is still a valid, first-class provider, and the seam expresses it honestly. Its profile has binds-points false and no evidence kinds, and its points answer is empty. It refuses a read at a named point unavailable-point, since it holds none, answers every state read at the tip, and no answer has a witness. The terminal classifies what it reads from a layer-zero provider as unverified. The model proves this as unbound_only_unverified (verdict section), stated there for an offer declared unbound at the selected point, inside the operating context: the classification is unverified and acceptance never succeeds, for the reason that the offer is unbound when a verifier is configured and that no verifier is configured otherwise. With a verifier configured, a selection on another network is refused before any read. Stating this for a read at the tip is part of the model change of issue #58.",
       "pause": 400
     },
     {
@@ -115,13 +119,13 @@
       "pause": 400
     }
   ],
-  "reading-an-unbound-session-several-times": [
+  "reading-at-the-tip-several-times": [
     {
-      "text": "Reading an unbound session several times.",
+      "text": "Reading at the tip several times.",
       "pause": 500
     },
     {
-      "text": "Each read of an unbound session is a separate unverified observation at a point the provider does not name. No two reads are known to be at the same point or in order, so nothing follows from combining them that does not follow from each alone, and an absence in one read does not contradict a presence in another. For cardano-keri, a burned checkpoint must not reappear as live because two reads saw different tips.",
+      "text": "Each read at the tip of a provider that names no point is a separate unverified observation at a point the provider does not name. No two reads are known to be at the same point or in order, so nothing follows from combining them that does not follow from each alone, and an absence in one read does not contradict a presence in another. For cardano-keri, a burned checkpoint must not reappear as live because two reads saw different tips.",
       "pause": 400
     },
     {
@@ -173,7 +177,7 @@
       "pause": 400
     },
     {
-      "text": "Each provider chooses which points it retains and advertises them: every block of its fork, or samples. The terminal picks a point its anchors endorsed and the provider retains.",
+      "text": "Each provider chooses which points it holds and reports them with the points read: every block of its fork, or samples. The terminal picks a point its anchors endorsed and the provider holds.",
       "pause": 400
     }
   ],
@@ -217,7 +221,7 @@
       "pause": 400
     },
     {
-      "text": "Transactions are stored as they appear in blocks: redeemers sit in the witness set, committed by the body's script-data hash, and the validity flag is the block's. Coverage is declared, and a transaction outside it is refused not-covered; a missing transaction is never a gap in the answer.",
+      "text": "Transactions are stored as they appear in blocks: redeemers sit in the witness set, committed by the body's script-data hash, and the validity flag is the block's. Coverage is declared. A transaction the archive does not hold, whether it lies outside the declared coverage or is unknown, is answered not found; it is never a refusal, never a gap in the answer and never a proof of absence.",
       "pause": 400
     }
   ],
@@ -265,15 +269,15 @@
       "pause": 300
     },
     {
-      "text": "Sessions are typed by the declared capability profile.",
+      "text": "Providers are typed by the capability profile they publish.",
       "pause": 300
     },
     {
-      "text": "A consumer that requires point binding or evidence the profile lacks gets a typed refusal when the session is opened, before any read.",
+      "text": "A consumer that requires point binding or evidence the profile lacks refuses the provider after reading its profile, before any other read.",
       "pause": 300
     },
     {
-      "text": "The codec decodes and re-encodes every valid example of the version-one corpus in contracts/seam/v1/ and rejects every invalid one.",
+      "text": "The codec decodes and re-encodes every valid example of the version-two corpus in contracts/seam/v2/ and rejects every invalid one.",
       "pause": 300
     },
     {
@@ -335,6 +339,6 @@
   ],
   "_source": {
     "file": "seam.md",
-    "sha256": "0bc223c671dd846336e2c6fb21b1075851cc241309bcb3bf52477f3f1a59edcc"
+    "sha256": "dc0ba5cd2e09fd05775aac5876755158359b8b8347f8176e282e8d14049fdf07"
   }
 }

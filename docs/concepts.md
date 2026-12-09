@@ -41,7 +41,7 @@ Using the NFT as a unique state identifier requires an application invariant: it
 
 ## Two roots with different scopes
 
-The **ledger root** commits to the indexed ledger quantities at a [chainpoint](design/chainpoints.md#session-contract). An [anchor](architecture/system.md#components-and-chain-following) establishes that root from its chain view. The terminal accepts roots according to its [trust choice](design/trust-and-availability.md#two-attractive-trust-deals).
+The **ledger root** commits to the indexed ledger quantities at a [chainpoint](design/chainpoints.md#read-contract). An [anchor](architecture/system.md#components-and-chain-following) establishes that root from its chain view. The terminal accepts roots according to its [trust choice](design/trust-and-availability.md#two-attractive-trust-deals).
 
 The **application root** commits to an application's own tree. In the NFT example it is contained in the state output's datum. The terminal first verifies that output against the ledger root, then uses the application root to check application evidence. The two roots are neither interchangeable nor endorsements of the same claim.
 

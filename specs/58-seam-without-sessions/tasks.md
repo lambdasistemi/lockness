@@ -2,11 +2,11 @@
 
 ## Format and design
 
-- [ ] seam-v2-cddl: the version-two CDDL without sessions, with point-bound reads, archive reads, `profile`, `points` and the refusals.
-- [ ] seam-v2-corpus: valid and invalid examples with the manifest and their renderings.
-- [ ] seam-check-both-versions: `./tools/check-cddl.sh` checks version one and version two.
-- [ ] seam-v2-readme: the version-two README.
-- [ ] seam-design-pages: the seam page, the chainpoints page, the decisions record and the constitution, with speech companions.
+- [x] seam-v2-cddl: the version-two CDDL without sessions, with point-bound reads, archive reads, `profile`, `points` and the refusals.
+- [x] seam-v2-corpus: valid and invalid examples with the manifest and their renderings.
+- [x] seam-check-both-versions: `./tools/check-cddl.sh` checks version one and version two.
+- [x] seam-v2-readme: the version-two README.
+- [x] seam-design-pages: the seam page, the chainpoints page, the decisions record and the constitution, with speech companions.
 
 ## Lean model
 

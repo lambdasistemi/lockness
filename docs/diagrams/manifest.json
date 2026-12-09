@@ -31,7 +31,7 @@
       "name": "storage",
       "source": "storage.mmd",
       "image": "storage.png",
-      "alt": "A session pins index roots that resolve immutable content and supply membership witnesses for one chainpoint."
+      "alt": "A read at a chainpoint is served from the index roots the provider holds for it; they resolve immutable content and supply membership witnesses for that chainpoint."
     },
     {
       "name": "decisions",
@@ -52,10 +52,10 @@
       "alt": "The terminal selects an accepted and available chainpoint, acquires a session, verifies the NFT output, then checks the application proof against its authenticated root."
     },
     {
-      "name": "session",
-      "source": "session.mmd",
-      "image": "session.png",
-      "alt": "A retained session supports repeated reads; expiry and missing views refuse, release closes it, and a session whose selected block is rolled back is abandoned with further reads refused at the same point."
+      "name": "read",
+      "source": "read.mmd",
+      "image": "read.png",
+      "alt": "A read names a chainpoint or the tip; the provider answers stating the network and the point, or refuses a chainpoint it does not hold or that retired before the read finished, and the client asks again at a held chainpoint."
     },
     {
       "name": "seam",
