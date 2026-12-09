@@ -1,0 +1,11 @@
+/ INVALID. Changes the valid example answer-profile-bound: removes the point from a profile answer /
+{
+  "operation": "profile",
+  "network": 42,
+  "value": {
+    "version": 2,
+    "binds-points": true,
+    "evidence": ["address-membership", "address-completeness", "asset-membership", "asset-completeness"],
+    "walks-lineage": true
+  }
+}

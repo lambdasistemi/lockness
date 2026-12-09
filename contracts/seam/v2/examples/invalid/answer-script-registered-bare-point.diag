@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example answer-script-registered: replaces the tagged point of the answer with a bare chain point /
+{"operation": "script-registered", "network": 42, "at": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}, "value": true}

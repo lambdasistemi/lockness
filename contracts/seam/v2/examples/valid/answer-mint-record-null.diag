@@ -1,0 +1,2 @@
+/ Answer of mint-record read at the tip: the provider has no mint record for the asset (null). /
+{"operation": "mint-record", "network": 42, "at": ["tip"], "value": null}

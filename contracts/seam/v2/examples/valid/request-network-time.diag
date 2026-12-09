@@ -1,0 +1,2 @@
+/ Request of network-time at the tip: the era history. /
+{"operation": "network-time", "network": 42, "at": ["tip"]}

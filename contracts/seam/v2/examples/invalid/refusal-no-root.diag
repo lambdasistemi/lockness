@@ -1,0 +1,6 @@
+/ INVALID. Changes the valid example refusal-unavailable-point: replaces the refusal tag with no-root /
+{
+  "refusal": "no-root",
+  "network": 42,
+  "point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+}

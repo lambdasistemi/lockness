@@ -1,0 +1,11 @@
+/ INVALID. Changes the valid example answer-tip: removes the network from a tip answer /
+{
+  "operation": "tip",
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": {
+    "slot": 123456,
+    "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1',
+    "height": 98765,
+    "block-time": 1700000000
+  }
+}

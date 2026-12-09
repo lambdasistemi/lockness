@@ -1,0 +1,13 @@
+/ Request of outputs at a named point: the union of two queries. /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "query": [
+    "any-of",
+    [
+      ["address", h'61abababababababababababababababababababababababababababab'],
+      ["address", h'71cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd']
+    ]
+  ]
+}

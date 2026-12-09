@@ -1,0 +1,10 @@
+/ Request of outputs at the tip: the outputs holding an asset. /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["tip"],
+  "query": [
+    "asset",
+    {"policy": h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0', "name": h'434845434b504f494e54'}
+  ]
+}

@@ -1,0 +1,14 @@
+/ Answer of inclusion read at a named point: one result per requested id, in order; one included, one not found. /
+{
+  "operation": "inclusion",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": [
+    [
+      "included",
+      {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'},
+      12
+    ],
+    ["not-found"]
+  ]
+}

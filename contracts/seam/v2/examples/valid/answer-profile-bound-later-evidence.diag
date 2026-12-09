@@ -1,0 +1,12 @@
+/ Answer of profile for a provider that binds points, whose profile serves the four tree evidence kinds and the two kinds defined for later. /
+{
+  "operation": "profile",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "version": 2,
+    "binds-points": true,
+    "evidence": ["address-membership", "address-completeness", "asset-membership", "asset-completeness", "protocol-parameters", "era-history"],
+    "walks-lineage": true
+  }
+}

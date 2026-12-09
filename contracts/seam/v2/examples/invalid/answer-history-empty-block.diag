@@ -1,0 +1,13 @@
+/ INVALID. Changes the valid example answer-history: replaces the transactions of the block with an empty array /
+{
+  "operation": "history",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": [
+    {
+      "height": 98765,
+      "point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'},
+      "transactions": []
+    }
+  ]
+}

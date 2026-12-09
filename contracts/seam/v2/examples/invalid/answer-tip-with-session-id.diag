@@ -1,0 +1,13 @@
+/ INVALID. Changes the valid example answer-tip: adds a session identifier to a tip answer /
+{
+  "operation": "tip",
+  "session-id": "s-0001",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": {
+    "slot": 123456,
+    "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1',
+    "height": 98765,
+    "block-time": 1700000000
+  }
+}

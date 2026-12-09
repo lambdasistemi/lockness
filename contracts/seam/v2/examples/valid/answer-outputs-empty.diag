@@ -1,0 +1,7 @@
+/ Answer of outputs read at a named point: nothing found, no witness. /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": []
+}

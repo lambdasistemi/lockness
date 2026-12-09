@@ -1,0 +1,7 @@
+/ Request of outputs at the tip: the outputs carrying a reference script. /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["tip"],
+  "query": ["reference-script", h'd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0']
+}

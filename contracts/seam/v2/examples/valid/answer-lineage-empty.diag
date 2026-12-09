@@ -1,0 +1,7 @@
+/ Answer of lineage: a walk with nothing to add, the creating transaction is already in the consumer's frontier. /
+{
+  "operation": "lineage",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "value": ["walk", []]
+}

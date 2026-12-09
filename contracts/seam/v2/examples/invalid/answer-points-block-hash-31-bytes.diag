@@ -1,0 +1,10 @@
+/ INVALID. Changes the valid example answer-points: shortens the block hash of the first held point to 31 bytes /
+{
+  "operation": "points",
+  "network": 42,
+  "at": ["tip"],
+  "value": [
+    {"point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}, "since-moved": 0, "next-move": {"blocks": 1, "seconds": 20}},
+    {"point": {"slot": 100000, "block-hash": h'b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2'}, "since-moved": 7200, "next-move": {"blocks": 120, "seconds": 2400}}
+  ]
+}

@@ -1,0 +1,6 @@
+/ Refusal: a state read at a point the provider does not hold, or one that finished after its point retired; the refusal echoes the network and the point. /
+{
+  "refusal": "unavailable-point",
+  "network": 42,
+  "point": {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}
+}

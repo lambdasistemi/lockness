@@ -1,0 +1,7 @@
+/ Request of outputs at a named point: the outputs holding any asset of a policy. /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "query": ["policy", h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0']
+}

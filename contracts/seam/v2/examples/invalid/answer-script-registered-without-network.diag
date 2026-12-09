@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example answer-script-registered: removes the network from a script-registered answer /
+{"operation": "script-registered", "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}], "value": true}

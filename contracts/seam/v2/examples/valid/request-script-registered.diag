@@ -1,0 +1,2 @@
+/ Request of script-registered at the tip: a script hash. /
+{"operation": "script-registered", "network": 42, "at": ["tip"], "script": h'd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0'}

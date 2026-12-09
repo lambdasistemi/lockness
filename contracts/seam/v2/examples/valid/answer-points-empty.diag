@@ -1,0 +1,2 @@
+/ Answer of points: the provider holds no point, as a provider that does not bind points answers. /
+{"operation": "points", "network": 42, "at": ["tip"], "value": []}

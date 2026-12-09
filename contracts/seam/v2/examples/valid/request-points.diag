@@ -1,0 +1,2 @@
+/ Request of points naming only its network: the points the provider holds, a provider read. /
+{"operation": "points", "network": 42}

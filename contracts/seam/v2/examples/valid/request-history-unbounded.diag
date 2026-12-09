@@ -1,0 +1,7 @@
+/ Request of history at the tip: an asset with no height range. /
+{
+  "operation": "history",
+  "network": 42,
+  "at": ["tip"],
+  "asset": {"policy": h'c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0', "name": h'434845434b504f494e54'}
+}

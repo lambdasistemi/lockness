@@ -1,0 +1,10 @@
+/ INVALID. Changes the valid example request-outputs-input: shortens the transaction id of the queried input to 31 bytes /
+{
+  "operation": "outputs",
+  "network": 42,
+  "at": ["point", {"slot": 123456, "block-hash": h'b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1'}],
+  "query": [
+    "input",
+    {"tx-id": h'f9407619ea8e1eb2287fcbbec96e8cfe2db5649622ff342dbc71c8932cd6ce', "index": 0}
+  ]
+}

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Check the version-one seam corpus against its CDDL.
+"""Check the seam corpora, versions one and two, against their CDDL.
 
 Run through tools/check-cddl.sh, which supplies the pinned Python (with cbor2)
 and the pinned CDDL validator. Invoked as `python3 -I tools/check_cddl.py`.
+With no `--root` it checks contracts/seam/v1 and contracts/seam/v2, each against
+its own CDDL and manifest, and exits non-zero when either fails.
 
-For every example under contracts/seam/v1/examples the check proves:
+For every example under contracts/seam/vN/examples the check proves:
 
 * the manifest and the files agree (no unlisted file, no entry without a file);
 * the readable rendering (`.diag`, CBOR diagnostic notation) and the binary
@@ -19,16 +21,25 @@ For every example under contracts/seam/v1/examples the check proves:
   `*-refusal` rule is an alternative of its union; the schema defines each rule
   once, without `/=` or `//=` augmentation, which the census could not see;
 * every evidence kind of the `evidence-kind` rule is listed by the profile of a valid
-  session and is the `kind` of an evidence object in the witness of a valid answer
-  whose operation admits it; the kinds and the admitting answers are read from the
-  schema, never listed here;
+  session (version one) or a valid profile answer (version two) and is the `kind`
+  of an evidence object in the witness of a valid answer whose operation admits it;
+  the kinds and the admitting answers are read from the schema, never listed here;
 * every output listed under `slices`, and every output entry that names a
   transaction of the corpus, is a byte-for-byte slice of that transaction's
   `body`; every transaction id listed under `transaction-ids` is the hash of
   the `body` it names.
 
+Version two adds a census of what its schema says about points: the operations whose
+request rules hold `at` are exactly the state reads the manifest declares; every
+request holds `network`; every answer holds `network` and `at`; a witness appears only
+on a state-read answer whose `at` names a point; and no valid example holds a session
+identifier or an acquisition. It also derives, from every valid request and answer, the
+records the format forbids (no `network`, no `at`, `at` set to "latest", a point on an
+archive or provider request, a witness at the tip) and requires the example's rule and
+its union to reject each, so that no rule is bound only by a listed invalid example.
+
 `--write` regenerates every `.cbor` from its `.diag` (the rendering is the
-source). `--root DIR` checks another copy of contracts/seam/v1.
+source). `--root DIR` checks one directory, such as another copy of contracts/seam/v2.
 """
 import argparse
 import concurrent.futures
@@ -342,6 +353,17 @@ UNIONS = ("request", "answer", "refusal")
 RULE = re.compile(r"[a-z][a-z0-9-]*$")
 
 
+def transaction_at(answer, index):
+    """The transaction at an index of a transactions answer's value: a version-one entry
+    is the transaction itself, a version-two entry is `["found", transaction]`."""
+    entry = answer["value"][index]
+    if isinstance(entry, list):
+        if entry[0] != "found":
+            raise ValueError(f"entry {index} is not a found transaction")
+        entry = entry[1]
+    return entry
+
+
 def union_members(schema_text, union):
     """The alternatives of a union rule, in the order written."""
     m = re.search(rf"^{union} =[ \t]*\n?((?:(?!\n[ \t]*\n).)*)", schema_text, re.M | re.S)
@@ -408,13 +430,8 @@ def evidence_census_inputs(rules, answers):
     return kinds, admitted, problems
 
 
-def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--root", default=os.path.join(here, "..", "contracts", "seam", "v1"))
-    ap.add_argument("--write", action="store_true", help="regenerate each .cbor from its .diag")
-    args = ap.parse_args()
-    root = os.path.abspath(args.root)
+def check_root(root, write):
+    """Check one version directory. Returns 1 when anything failed, else 0."""
     ex = os.path.join(root, "examples")
     failures = []
 
@@ -427,7 +444,7 @@ def main():
     with open(os.path.join(ex, "manifest.json")) as f:
         manifest = json.load(f)
 
-    if args.write:
+    if write:
         n = 0
         for diag in sorted(glob.glob(os.path.join(ex, "*", "*.diag"))):
             with open(diag) as f:
@@ -443,8 +460,11 @@ def main():
     top_level = manifest.get("top-level-rules", [])
     slices = manifest.get("slices", [])
     id_refs = manifest.get("transaction-ids", [])
-    if set(manifest) != MANIFEST_KEYS or manifest.get("version") != 1:
-        fail(f"manifest: keys must be exactly {sorted(MANIFEST_KEYS)} and version 1")
+    version = manifest.get("version")
+    named = re.fullmatch(r"v([0-9]+)", os.path.basename(root))
+    keys = MANIFEST_KEYS | ({"state-reads"} if version == 2 else set())
+    if version not in (1, 2) or (named and int(named.group(1)) != version) or set(manifest) != keys:
+        fail(f"manifest: version 1 or 2, the version of its directory, and keys exactly {sorted(keys)}")
     by_path = {}
     for e in entries:
         p = e.get("path", "?")
@@ -608,7 +628,7 @@ def main():
             continue
         try:
             entry = decoded[ep][1]["value"][sl["entry"]]
-            body = decoded[tp][1]["value"][sl["transaction"]]["body"]
+            body = transaction_at(decoded[tp][1], sl["transaction"])["body"]
             txid, spans = body_outputs(body)
             start, end = spans[sl["output"]]
             ok_bytes = entry["output"] == body[start:end]
@@ -634,7 +654,7 @@ def main():
             continue
         try:
             found = at(decoded[ep][1], ref["at"])
-            txid, _spans = body_outputs(decoded[tp][1]["value"][ref["transaction"]]["body"])
+            txid, _spans = body_outputs(transaction_at(decoded[tp][1], ref["transaction"])["body"])
         except Exception as err:
             fail(f"transaction id {ep}{ref['at']}: unreadable: {err!r}")
             continue
@@ -684,8 +704,10 @@ def main():
     in_witness = {k: [] for k in kinds}
     for p in sorted(accepted):
         rule, value = by_path[p]["rule"], decoded[p][1]
-        if rule == "session" and isinstance(value, dict):
-            for k in value.get("profile", {}).get("evidence", []):
+        profile = value.get("profile") if rule == "session" and isinstance(value, dict) else \
+            value.get("value") if rule == "profile-answer" and isinstance(value, dict) else None
+        if isinstance(profile, dict):
+            for k in profile.get("evidence", []):
                 in_profile.setdefault(k, []).append(p)
         if isinstance(value, dict) and isinstance(value.get("witness"), list):
             for item in value["witness"]:
@@ -696,11 +718,16 @@ def main():
         if not admitted.get(k):
             fail(f"coverage: no answer rule admits the evidence kind {k}")
         if not in_profile[k]:
-            fail(f"coverage: no valid session profile lists the evidence kind {k}")
+            fail(f"coverage: no valid session or profile answer lists the evidence kind {k}")
         if not in_witness[k]:
             fail(f"coverage: no valid answer carries a witness of the evidence kind {k} (answers admitting it: {', '.join(sorted(admitted.get(k, ()))) or 'none'})")
+    holder = "session profile(s)" if version == 1 else "profile answer(s)"
     for k in sorted(kinds):
-        print(f"ok    evidence kind {k:24} in {len(in_profile[k])} session profile(s), {len(in_witness[k])} answer witness(es)")
+        print(f"ok    evidence kind {k:24} in {len(in_profile[k])} {holder}, {len(in_witness[k])} answer witness(es)")
+
+    if version == 2:
+        census_points(manifest, schema_text, members, accepted, by_path, decoded, fail)
+        derived_mutants(manifest, accepted, by_path, decoded, validator, fail)
 
     shutil.rmtree(validator.tmp, ignore_errors=True)
     print(
@@ -710,6 +737,170 @@ def main():
         f"{len(kinds)} evidence kinds checked; {len(failures)} failure(s)"
     )
     return 1 if failures else 0
+
+
+# The refusals of version two: no refusal for a session that ended, none for a
+# point that never existed beyond `unavailable-point`.
+V2_REFUSALS = {"unavailable-point", "wrong-network", "not-covered", "unavailable"}
+
+
+def keys_anywhere(value):
+    """Every map key and every text value of a decoded example."""
+    for _path, node in walk(value):
+        if isinstance(node, dict):
+            yield from (k for k in node if isinstance(k, str))
+        elif isinstance(node, str):
+            yield node
+
+
+def census_points(manifest, schema_text, members, accepted, by_path, decoded, fail):
+    """Version two: which reads name a point, and what an answer states about it.
+
+    The operations are read from the schema (the request union and `operation-name`),
+    the state reads from the manifest; the census compares the two and then reads every
+    valid example, so a request, an answer or a witness that breaks the rule fails by name."""
+    code = "\n".join(line.partition(";")[0] for line in schema_text.splitlines())
+    rules = rule_bodies(code)
+
+    def operation_of(rule):
+        m = re.search(r'"operation"[ \t]*:[ \t]*"([a-z-]+)"', rules.get(rule, ""))
+        return m.group(1) if m else None
+
+    declared = set(manifest["state-reads"])
+    operations = {operation_of(r) for r in members["request"]}
+    if None in operations or len(operations) != len(members["request"]):
+        fail("census: each request rule names one operation, and no two rules name the same")
+    named, problems = literal_choices(rules, "operation-name")
+    for pr in problems:
+        fail(f"census: {pr}")
+    if named != operations:
+        fail(f"census: operation-name {sorted(named)} differs from the operations of the request rules {sorted(operations - {None})}")
+    if {operation_of(r) for r in members["answer"]} != operations:
+        fail("census: the answer rules and the request rules name different operations")
+    if not declared <= operations:
+        fail(f"census: the manifest declares state reads {sorted(declared - operations)} that are no operation of the schema")
+    reads_at = {operation_of(r) for r in members["request"] if re.search(r'"at"[ \t]*:', rules[r])}
+    if reads_at != declared:
+        fail(f"census: the request rules that hold `at` are {sorted(reads_at)}, the manifest declares the state reads {sorted(declared)}")
+    for r in members["request"]:
+        if not re.search(r'"network"[ \t]*:[ \t]*network\b', rules[r]):
+            fail(f"census: the request rule {r} does not hold `network`")
+    for r in members["answer"]:
+        for key in ("network", "at"):
+            if not re.search(rf'"{key}"[ \t]*:', rules[r]):
+                fail(f"census: the answer rule {r} does not hold `{key}`")
+
+    seen = {"request": {}, "answer": {}}
+    refusals = set()
+    for p in sorted(accepted):
+        rule, value = by_path[p]["rule"], decoded[p][1]
+        for key in keys_anywhere(value):
+            if key in ("session-id", "binding", "acquire", "session-ended"):
+                fail(f"{p}: a valid example holds {key!r}: the format has no session")
+        if not isinstance(value, dict):
+            continue
+        if "refusal" in value:
+            refusals.add(value["refusal"])
+            continue
+        op = value.get("operation")
+        kind = "request" if rule.endswith("-request") else "answer" if rule.endswith("-answer") else None
+        if kind is None:
+            continue
+        state_read = op in declared
+        if kind == "request" and "network" not in value:
+            fail(f"{p}: a request without `network`")
+        if kind == "answer" and not ("network" in value and "at" in value):
+            fail(f"{p}: an answer must hold `network` and `at`")
+        if kind == "request" and ("at" in value) != state_read:
+            fail(f"{p}: {'a state read must' if state_read else 'an archive or provider read must not'} hold `at`")
+        if state_read and "at" in value:
+            seen[kind].setdefault(op, set()).add(value["at"][0])
+        if "witness" in value and not (state_read and value.get("at", [""])[0] == "point"):
+            fail(f"{p}: a witness on an answer that does not name a point")
+    for kind in ("request", "answer"):
+        for op in sorted(declared):
+            if op not in seen[kind]:
+                fail(f"coverage: no valid {kind} example of the state read {op}")
+        forms = set().union(*seen[kind].values()) if seen[kind] else set()
+        if forms != {"point", "tip"}:
+            fail(f"coverage: the valid state-read {kind} examples name {sorted(forms)}, they must show both a point and the tip")
+    if refusals != V2_REFUSALS:
+        fail(f"census: the valid refusals are {sorted(refusals)}, version two has {sorted(V2_REFUSALS)}")
+    print(f"ok    points census: {len(declared)} state reads name a point or the tip, {len(operations) - len(declared)} reads name none; "
+          f"every request and every answer names its network; witnesses only at a named point")
+
+
+def without(value, key):
+    return {k: v for k, v in value.items() if k != key}
+
+
+def derived_mutants(manifest, accepted, by_path, decoded, validator, fail):
+    """Version two: every request and answer rule must reject what it must not accept.
+
+    A listed invalid example binds one rule. This binds every rule: from each valid request
+    and answer example the check derives the records the format forbids and requires the
+    example's own rule and its union to reject each. A rule that stops requiring `network`,
+    stops requiring or naming `at`, accepts a point that is not a point or the tip, accepts
+    a witness at the tip, or takes a key its class excludes, fails here by the example and
+    the mutation, whether or not an example lists that case.
+
+    * every request and every answer without `network`;
+    * every answer without `at`, every state-read request without `at`, and each with `at`
+      naming "latest";
+    * every archive or provider request with an `at`;
+    * every answer that holds a witness, with `at` replaced by the tip."""
+    declared = set(manifest["state-reads"])
+    jobs = []
+    for p in sorted(accepted):
+        rule, value = by_path[p]["rule"], decoded[p][1]
+        kind = "request" if rule.endswith("-request") else "answer" if rule.endswith("-answer") else None
+        if kind is None or not isinstance(value, dict):
+            continue
+        state_read = value.get("operation") in declared
+        jobs.append((p, rule, kind, "without network", without(value, "network")))
+        if kind == "answer" or state_read:
+            jobs.append((p, rule, kind, "without at", without(value, "at")))
+            jobs.append((p, rule, kind, 'with at "latest"', {**value, "at": ["latest"]}))
+        else:
+            jobs.append((p, rule, kind, "with at", {**value, "at": ["tip"]}))
+        if "witness" in value:
+            jobs.append((p, rule, kind, "with a witness at the tip", {**value, "at": ["tip"]}))
+    for kind in ("request", "answer"):
+        for op in sorted(declared):
+            if not any(j[2] == kind and by_path[j[0]]["rule"].startswith(op + "-") for j in jobs):
+                fail(f"coverage: no valid {kind} example of the state read {op} to derive mutants from")
+
+    def run(job):
+        p, rule, kind, what, mutant = job
+        data = encode(mutant)
+        return job, validator.verdict(rule, data), validator.verdict(kind, data)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(2, (os.cpu_count() or 2))) as pool:
+        outcomes = list(pool.map(run, jobs))
+    bad = 0
+    for (p, rule, kind, what, _mutant), (own, own_report), (via, via_report) in outcomes:
+        for name, verdict, report in ((rule, own, own_report), (kind, via, via_report)):
+            if verdict != "reject":
+                bad += 1
+                fail(f"derived: {p} {what}: rule {name} says {verdict} ({report[:200]}), it must reject")
+    print(f"ok    derived mutants: {len(jobs)} records the format forbids, from the valid requests and answers, rejected by their rule and their union"
+          if not bad else f"derived mutants: {bad} verdict(s) wrong of {len(jobs)} records")
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--root", help="check this one directory (default: contracts/seam/v1 and contracts/seam/v2)")
+    ap.add_argument("--write", action="store_true", help="regenerate each .cbor from its .diag")
+    args = ap.parse_args()
+    roots = [os.path.abspath(args.root)] if args.root else [
+        os.path.abspath(os.path.join(here, "..", "contracts", "seam", v)) for v in ("v1", "v2")]
+    status = 0
+    for root in roots:
+        if len(roots) > 1:
+            print(f"== {os.path.relpath(root, os.path.join(here, '..'))}")
+        status |= check_root(root, args.write)
+    return status
 
 
 if __name__ == "__main__":

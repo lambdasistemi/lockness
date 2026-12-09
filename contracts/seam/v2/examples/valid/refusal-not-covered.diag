@@ -1,0 +1,2 @@
+/ Refusal: the provider's coverage does not include the history operation. /
+{"refusal": "not-covered", "operation": "history"}

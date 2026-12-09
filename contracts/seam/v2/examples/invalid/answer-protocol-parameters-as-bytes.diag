@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example answer-protocol-parameters: replaces the map of parameters with a byte string /
+{"operation": "protocol-parameters", "network": 42, "at": ["tip"], "value": h'b80000000000000000'}

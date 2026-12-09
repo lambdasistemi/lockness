@@ -1,0 +1,2 @@
+/ Refusal: a request naming a network the provider does not serve. /
+{"refusal": "wrong-network", "asked": 1, "served": 42}

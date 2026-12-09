@@ -1,0 +1,12 @@
+/ INVALID. Changes the valid example answer-profile-layer-zero: lists the era-history kind, defined for later, in a profile whose binds-points is false /
+{
+  "operation": "profile",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "version": 2,
+    "binds-points": false,
+    "evidence": ["era-history"],
+    "walks-lineage": false
+  }
+}

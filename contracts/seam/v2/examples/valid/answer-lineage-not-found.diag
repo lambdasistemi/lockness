@@ -1,0 +1,7 @@
+/ Answer of lineage: the archive does not hold the transaction that created the requested output; not found, never a proof of absence. /
+{
+  "operation": "lineage",
+  "network": 42,
+  "at": ["tip"],
+  "value": ["not-found"]
+}

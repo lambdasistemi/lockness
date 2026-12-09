@@ -1,0 +1,12 @@
+/ INVALID. Changes the valid example answer-profile-bound: replaces the profile version 2 with 1 /
+{
+  "operation": "profile",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "version": 1,
+    "binds-points": true,
+    "evidence": ["address-membership", "address-completeness", "asset-membership", "asset-completeness"],
+    "walks-lineage": true
+  }
+}

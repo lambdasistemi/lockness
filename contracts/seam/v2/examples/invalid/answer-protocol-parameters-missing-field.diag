@@ -1,0 +1,92 @@
+/ INVALID. Changes the valid example answer-protocol-parameters: removes key-deposit from the parameters /
+{
+  "operation": "protocol-parameters",
+  "network": 42,
+  "at": ["tip"],
+  "value": {
+    "min-fee-a": 44,
+    "min-fee-b": 155381,
+    "max-block-body-size": 90112,
+    "max-tx-size": 16384,
+    "max-block-header-size": 1100,
+    "pool-deposit": 500000000,
+    "max-epoch": 18,
+    "n-opt": 500,
+    "pool-pledge-influence": {"numerator": 3, "denominator": 10},
+    "expansion-rate": {"numerator": 3, "denominator": 1000},
+    "treasury-growth-rate": {"numerator": 1, "denominator": 5},
+    "min-pool-cost": 170000000,
+    "coins-per-utxo-byte": 4310,
+    "cost-models": {
+      "plutus-v1": [
+        100788,
+        420,
+        1,
+        1,
+        1000,
+        173,
+        0,
+        1
+      ],
+      "plutus-v2": [
+        100788,
+        420,
+        1,
+        1,
+        1000,
+        173,
+        0,
+        1,
+        1000
+      ],
+      "plutus-v3": [
+        100788,
+        420,
+        1,
+        1,
+        1000,
+        173,
+        0,
+        1,
+        1000,
+        59957
+      ]
+    },
+    "execution-prices": {
+      "mem": {"numerator": 577, "denominator": 10000},
+      "steps": {"numerator": 721, "denominator": 10000000}
+    },
+    "max-tx-ex-units": {"mem": 14000000, "steps": 10000000000},
+    "max-block-ex-units": {"mem": 62000000, "steps": 20000000000},
+    "max-value-size": 5000,
+    "collateral-percentage": 150,
+    "max-collateral-inputs": 3,
+    "pool-voting-thresholds": {
+      "motion-no-confidence": {"numerator": 51, "denominator": 100},
+      "committee-normal": {"numerator": 51, "denominator": 100},
+      "committee-no-confidence": {"numerator": 51, "denominator": 100},
+      "hard-fork-initiation": {"numerator": 51, "denominator": 100},
+      "security-relevant-parameter": {"numerator": 51, "denominator": 100}
+    },
+    "drep-voting-thresholds": {
+      "motion-no-confidence": {"numerator": 67, "denominator": 100},
+      "committee-normal": {"numerator": 67, "denominator": 100},
+      "committee-no-confidence": {"numerator": 60, "denominator": 100},
+      "update-constitution": {"numerator": 75, "denominator": 100},
+      "hard-fork-initiation": {"numerator": 60, "denominator": 100},
+      "pp-network-group": {"numerator": 67, "denominator": 100},
+      "pp-economic-group": {"numerator": 67, "denominator": 100},
+      "pp-technical-group": {"numerator": 67, "denominator": 100},
+      "pp-governance-group": {"numerator": 75, "denominator": 100},
+      "treasury-withdrawal": {"numerator": 67, "denominator": 100}
+    },
+    "min-committee-size": 7,
+    "committee-term-limit": 146,
+    "gov-action-validity-period": 6,
+    "gov-action-deposit": 100000000000,
+    "drep-deposit": 500000000,
+    "drep-inactivity-period": 20,
+    "min-fee-ref-script-cost-per-byte": {"numerator": 15, "denominator": 1},
+    "protocol-version": {"major": 10, "minor": 0}
+  }
+}

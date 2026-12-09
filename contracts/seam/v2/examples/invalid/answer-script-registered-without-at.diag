@@ -1,0 +1,2 @@
+/ INVALID. Changes the valid example answer-script-registered: removes the point from a script-registered answer /
+{"operation": "script-registered", "network": 42, "value": true}
