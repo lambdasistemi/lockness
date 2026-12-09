@@ -75,3 +75,9 @@ import Lockness.Counterexamples.FrontierFixtures
 import Lockness.Counterexamples.FrontierRefutation
 import Lockness.Tests.Frontier
 import Lockness.Sim.Frontier
+import Lockness.Suffix
+import Lockness.SuffixProofs
+import Lockness.Counterexamples.SuffixFixtures
+import Lockness.Counterexamples.SuffixRefutation
+import Lockness.Tests.Suffix
+import Lockness.Sim.Suffix

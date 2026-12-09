@@ -10,6 +10,7 @@ import Lockness.Sim.History
 import Lockness.Sim.TwoTree
 import Lockness.Sim.Lineage
 import Lockness.Sim.Frontier
+import Lockness.Sim.Suffix
 
 def main (arguments : List String) : IO UInt32 := do
   match arguments with
@@ -25,6 +26,7 @@ def main (arguments : List String) : IO UInt32 := do
   | ["two-tree", scenario] => Lockness.Sim.twoTreeScenario scenario
   | ["lineage", scenario] => Lockness.Sim.lineageScenario scenario
   | ["frontier", scenario] => Lockness.Sim.frontierScenario scenario
+  | ["history-suffix", scenario] => Lockness.Sim.suffixScenario scenario
   | _ =>
-    IO.eprintln "usage: lockness-sim accept-root <honest|untrusted-key|subset-mutation> | session <honest|absent-point|newer-point> | ledger <honest|substituted-root|duplicate-asset> | app <honest|replaced-root|nested|ambiguous-value> | verdict <verified|no-witness|unbound-session|no-verifier|wrong-witness|misbound|promoted> | context <honest|wrong-network-point|wrong-network-publication|unaccepted-scheme|unbound-message> | effect <construct|settled-effect|rolled-back|unverified-construct|unverified-effect> | completeness <address-prefix|asset-unique|omitted-entry|extra-entry|empty-prefix|unsound-proof> | history <accepted|forged-transaction|missing-relevant|irrelevant-extras|root-comparison-removed|context-dependent-relevance|cancelling-pair> | two-tree <address-member|asset-member|substituted-tree-root|wrong-point|one-tree-root|unhashed-leaf> | lineage <complete|substituted-body|stop-on-claim|invalid-flag|two-carrying-inputs|exhausted-fuel|collateral-return|flag-disagrees|index-out-of-range> | frontier <frontier-equals-mints|stop-on-claim|certain-after-rollback|probable-reached|probable-unreached|keep-unreached>"
+    IO.eprintln "usage: lockness-sim accept-root <honest|untrusted-key|subset-mutation> | session <honest|absent-point|newer-point> | ledger <honest|substituted-root|duplicate-asset> | app <honest|replaced-root|nested|ambiguous-value> | verdict <verified|no-witness|unbound-session|no-verifier|wrong-witness|misbound|promoted> | context <honest|wrong-network-point|wrong-network-publication|unaccepted-scheme|unbound-message> | effect <construct|settled-effect|rolled-back|unverified-construct|unverified-effect> | completeness <address-prefix|asset-unique|omitted-entry|extra-entry|empty-prefix|unsound-proof> | history <accepted|forged-transaction|missing-relevant|irrelevant-extras|root-comparison-removed|context-dependent-relevance|cancelling-pair> | two-tree <address-member|asset-member|substituted-tree-root|wrong-point|one-tree-root|unhashed-leaf> | lineage <complete|substituted-body|stop-on-claim|invalid-flag|two-carrying-inputs|exhausted-fuel|collateral-return|flag-disagrees|index-out-of-range> | frontier <frontier-equals-mints|stop-on-claim|certain-after-rollback|probable-reached|probable-unreached|keep-unreached> | history-suffix <accepted|not-extending|other-branch|unlinked|rollback-discard|keep-excluded>"
     return 64
