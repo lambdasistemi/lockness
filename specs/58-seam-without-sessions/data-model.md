@@ -21,11 +21,11 @@ The operation fields are those of version one (`query`, `script`, `asset`, `from
 
 ## Answers
 
-Every answer is a map holding `operation` and `value`.
+Every answer is a map holding `operation`, `network`, `at` and `value`. `at` is `["point", chain-point]` for the point the provider read at, or `["tip"]` when it read at a tip it does not name. For a state read it is the point asked, or the point a tip request resolved to. For an archive read it is the provider's archive position at the time of the read. For a provider read it is the provider's tip.
 
-- A state-read answer also holds `network` and `at`: `["point", chain-point]` for the point it was read at, or `["tip"]` when it was read at a tip the provider does not name. Only `outputs`, `protocol-parameters` and `network-time` answers admit `witness`, and only when `at` names a point. History is answered up to the point and inclusion results (not found, confirmations) are relative to it.
-- An archive-read answer holds no point. `transactions` answers one entry per requested identifier, in order: `["found", tx-material]` or `["not-found"]`. `lineage` answers `["walk", [* tx-material]]` (the walk back from the transaction that created `from`; the provider may stop anywhere, so the array is never a claim of completeness) or `["not-found"]` when the archive does not hold that transaction. Not found is never a proof of absence.
-- `tip` and `served-network` answer as in version one, without `session-id`.
+- State-read answers: only `outputs`, `protocol-parameters` and `network-time` answers admit `witness`, and only when `at` names a point. History is answered up to the point and inclusion results (not found, confirmations) are relative to it.
+- Archive-read answers: their point carries no witness and binds no snapshot; the client checks transaction bytes against the identifier it asked for. `transactions` answers one entry per requested identifier, in order: `["found", tx-material]` or `["not-found"]`. `lineage` answers `["walk", [* tx-material]]` (the walk back from the transaction that created `from`; the provider may stop anywhere, so the array is never a claim of completeness) or `["not-found"]` when the archive does not hold that transaction. Not found means not found as of the answer's point, never a proof of absence.
+- `tip` and `served-network` answer the values of version one, without `session-id`.
 - `profile` answers the capability profile: `version` 2, `binds-points`, `evidence`, `walks-lineage`, with version one's rule that a profile which does not bind points serves no evidence kind.
 - `points` answers a list, possibly empty, of held points: `point` (a chain point), `since-moved` (seconds since the cursor holding it last moved or jumped) and `next-move` with `blocks` (exact number of blocks until that cursor next moves) and `seconds` (an estimate at about 20 seconds per block). Cursors that advance every block, the tip and the stable point, have `next-move.blocks` = 1. The size of a jump is not reported.
 
@@ -42,6 +42,6 @@ A read at the tip is never refused `unavailable-point`. `no-root` and `evidence-
 
 ## What the format cannot say
 
-- An answer's `network` and `at` match its request (the point asked, or any point for a tip read).
-- A provider whose profile does not bind points answers every state read with `["tip"]`, and `points` with an empty list.
+- An answer's `network` matches its request, and a state-read answer's `at` is the point asked (any point, or the unnamed tip, for a tip read).
+- A provider whose profile does not bind points answers every read with `["tip"]`, and `points` with an empty list.
 - The order and count rules of version one (one `inclusion` and `transactions` entry per identifier, in order) and its unit-interval and evidence-list rules.

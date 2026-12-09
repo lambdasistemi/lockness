@@ -12,13 +12,14 @@ Issue: https://github.com/lambdasistemi/lockness/issues/58. Design references: i
 
 1. Format version two sits beside `contracts/seam/v1`, which is unchanged: its CDDL, example corpus and manifest pass `./tools/check-cddl.sh` in hosted CI, and so does version one.
 2. Version two has no acquisition, no session record and no session identifier.
-3. Every request names its network. The state reads (`outputs`, `protocol-parameters`, `network-time`, `script-registered`, `mint-record`, `history`, `inclusion`) also name a chain point or the tip, and their answers state the network and the point they were read at, or that the read was at a tip the provider does not name.
-4. The archive reads by identifier (`transactions`, `lineage`) name no point; an identifier the archive does not hold is answered "not found", never refused and never a proof of absence.
-5. The provider-level reads (`tip`, `served-network`, `profile`, `points`) name no point. `profile` returns the capability profile; `points` returns each held point with the seconds since its cursor last moved or jumped and its expected next move, exact in blocks and estimated in seconds.
-6. A read at a point the provider does not hold, or one that finishes after its point retired, is refused `unavailable-point` with the network and the point. `session-ended` is removed and nothing replaces it.
-7. A witness appears only on an answer bound to a named point.
-8. The seam and chainpoints pages, the decisions record and the constitution say the same, with their speech companions; `./tools/check-docs.sh` passes.
-9. The Lean model has no sessions: point-bound reads and the refusal of a point not held replace `Session.lean` and the statements that depend on session lifetime; proofs are re-proved or restated with a counterexample; the lineage walk binds no point; `./tools/check-model.sh` passes in hosted CI.
+3. Every request names its network. The state reads (`outputs`, `protocol-parameters`, `network-time`, `script-registered`, `mint-record`, `history`, `inclusion`) also name a chain point or the tip.
+4. Every answer states its network and the point the provider read at (`at`): the point asked, the point a tip read resolved to, or that the read was at a tip the provider does not name. For an archive read it is the provider's archive position at the time of the read; for a provider read, the provider's tip.
+5. The archive reads by identifier (`transactions`, `lineage`) name no point in the request; an identifier the archive does not hold is answered "not found as of the answer's point", never refused and never a proof of absence. An archive answer's point carries no witness and binds no snapshot.
+6. The provider-level reads (`tip`, `served-network`, `profile`, `points`) name no point. `profile` returns the capability profile; `points` returns each held point with the seconds since its cursor last moved or jumped and its expected next move, exact in blocks and estimated in seconds.
+7. A read at a point the provider does not hold, or one that finishes after its point retired, is refused `unavailable-point` with the network and the point. `session-ended` is removed and nothing replaces it.
+8. A witness appears only on a state-read answer whose `at` names a point.
+9. The seam and chainpoints pages, the decisions record and the constitution say the same, with their speech companions; `./tools/check-docs.sh` passes.
+10. The Lean model has no sessions: point-bound reads and the refusal of a point not held replace `Session.lean` and the statements that depend on session lifetime; proofs are re-proved or restated with a counterexample; the lineage walk binds no point; `./tools/check-model.sh` passes in hosted CI.
 
 ## Limits
 
