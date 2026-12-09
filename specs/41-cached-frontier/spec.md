@@ -46,10 +46,30 @@ its counterexamples.
 | cached-item-rollback | Reconciliation asks, newest first, whether each kept item is on the chain at the selected point, discards every kept item newer than the newest one whose inclusion is confirmed, and folds the suffix from that one only. Under a sound inclusion check, the state used is that of an item on the chain at the selected point, and no state from two branches is combined. Keeping an excluded item and folding after it breaks this. |
 | suffix-controls | Every new theorem has a mutated copy of the production source on which the unchanged proof fails, run in `./tools/check-model.sh`. |
 
+## Anchor windows
+
+As a terminal whose trusted anchors disagree near the tip, I take, for each command, the window of points
+each anchor publishes on its current fork, keep only the points a set of trusted anchors accepted by my
+agreement policy all publish, and select the newest of them.
+
+As a design reviewer, I run `lake exe lockness-sim anchors <scenario>` to see each statement and its
+counterexamples.
+
+| Requirement | Observable success |
+| --- | --- |
+| view-sound | Every point of the chain view is published by every key of some set of trusted keys that the agreement policy accepts. |
+| view-complete | Under an agreement policy that stays satisfied when trusted keys are added, every point all keys of an accepted set publish is in the view. Without that premise the statement fails (compiled counterexample). |
+| view-non-empty | When some point lies in every trusted anchor's window and the whole trusted set is accepted, the view is not empty; selection then fails only on a tie between distinct newest points. |
+| newest-common | The selected point is in the view and no point of the view is newer. Distinct points sharing the newest slot are refused, never chosen arbitrarily. |
+| quorum-excludes-single | Under a policy that rejects every set of fewer than two keys, a point only one trusted anchor publishes is never in the view and never selected. Taking the union of windows, or counting an untrusted window, breaks this (compiled counterexamples). |
+| windows-controls | Every new theorem has a mutated copy of the production source on which the unchanged proof fails, run in `./tools/check-model.sh`. |
+
+Limit: the selected point is at most as fresh as the slowest anchor of the accepted set.
+
 ## Non-goals
 
-Anchor windows and receipts are a later slice; wire encodings (#17); concrete application folds; a
-numeric depth.
+The receipts page is a later documentation change; wire encodings (#17); concrete application folds; a
+numeric depth; wiring the selected point into the act step.
 
 ## Evidence boundaries
 
