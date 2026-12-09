@@ -73,6 +73,20 @@
       "pause": 400
     }
   ],
+  "keep-a-record-of-a-verified-answer": [
+    {
+      "text": "Keep a record of a verified answer.",
+      "pause": 500
+    },
+    {
+      "text": "As a terminal, keep what you need to show later that an answer was verified. The record of a verified answer retains every signature its policy required to accept the root, with the publication each signs, the keys and the messages. It never retains a reference to an anchor's listing: a listing sits with the anchor and can change after the answer was verified. The record proves that the trusted keys the policy required endorsed that root at that point at the time of verification. It never proves that the point is still canonical, because endorsement is a statement about the past and a rollback after it is possible. The act step reads the policy's settlement observation on the terminal's current chain view, and that gives canonicality only under the continued-ancestry hypothesis.",
+      "pause": 400
+    },
+    {
+      "text": "Not yet modelled: the record's shape on the wire and its retention by the terminal. Anchor windows per fork, the first part of issue #41, stay open.",
+      "pause": 400
+    }
+  ],
   "decisions": [
     {
       "text": "Decisions.",
@@ -97,7 +111,7 @@
       "pause": 300
     },
     {
-      "text": "Which history/reference queries are bounded by the point, and how is incomplete archive coverage reported?",
+      "text": "Which history/reference queries are bounded by the point, and how is incomplete archive coverage reported? The lower bound is modelled: a lineage or history walk goes back from the selected point until a path reaches an item of the terminal's own frontier, a mint, a transaction with no effective inputs, or inputs that do not carry the token, as the cached frontier states. Reporting incomplete archive coverage stays open, and so do three things the model does not yet cover: suffix history from a cached state, rollback of a cached item by a membership query, and anchor windows per fork.",
       "pause": 300
     },
     {
@@ -111,6 +125,6 @@
   ],
   "_source": {
     "file": "chainpoints.md",
-    "sha256": "1b48678eeb6563ba11361ef122bd18f24f9a88a42b307a07b5497a777175ed28"
+    "sha256": "8328dd5c8fe3ae4c918b1346938ce48454793327e1dd3828f5562287c10c6ee1"
   }
 }

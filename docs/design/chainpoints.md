@@ -38,6 +38,12 @@ The contract must specify the starting chainpoint, selection rules, retention, b
 
 Exit evidence is a declared coverage offer and a deterministic application replay that reproduces the authenticated application root. Measure that workload and its reference closure; do not assign a generic cost estimate to an unspecified archive. The [roadmap](../roadmap.md#specify-roots-reconstruction-and-settlement) makes this a prerequisite for engine sizing.
 
+## Keep a record of a verified answer
+
+As a terminal, keep what you need to show later that an answer was verified. The record of a verified answer retains every signature its policy required to accept the root, with the publication each signs, the keys and the messages. It never retains a reference to an anchor's listing: a listing sits with the anchor and can change after the answer was verified. The record proves that the trusted keys the policy required endorsed that root at that point at the time of verification. It never proves that the point is still canonical, because endorsement is a statement about the past and a rollback after it is possible. The [act step](../model/index.md#act-on-verdicts-and-settlement) reads the policy's settlement observation on the terminal's current chain view, and that gives canonicality only under the continued-ancestry hypothesis.
+
+Not yet modelled: the record's shape on the wire and its retention by the terminal. Anchor windows per fork, the first part of issue #41, stay open.
+
 ## Decisions
 
 | Chosen direction | Alternative | Reason |
@@ -48,13 +54,14 @@ Exit evidence is a declared coverage offer and a deterministic application repla
 | Abandon a session whose block leaves the canonical branch and refuse its reads at its own point | Answer from the new branch, or leave the outcome open | Point identity is kept, and a rolled-back point never becomes a different one. |
 | Abandon only an active session | Also abandon an expired session | An expired session already refuses its reads. |
 | Construction ignores whether the point is still canonical | Refuse construction at a point no longer canonical | Construction is allowed at any accepted point and asserts nothing about finality; Cardano revalidates the transaction. |
+| A record of a verified answer keeps every signature the policy required and proves endorsement at that time only | Keep a reference to an anchor's listing, or treat the record as proof of continued canonicality | A listing can change or disappear, and a rollback after verification leaves the record true about the past and silent about the present. |
 
 ## Open questions
 
 - What retention and lease policy bounds storage and prevents resource exhaustion?
 - Which roots and indexes are captured atomically in a view?
 - Which wire format exposes retained views and anchor publications for the required discovery handshake?
-- Which history/reference queries are bounded by the point, and how is incomplete archive coverage reported?
+- Which history/reference queries are bounded by the point, and how is incomplete archive coverage reported? The lower bound is modelled: a lineage or history walk goes back from the selected point until a path reaches an item of the terminal's own frontier, a mint, a transaction with no effective inputs, or inputs that do not carry the token, as the [cached frontier](../model/index.md#check-the-cached-frontier) states. Reporting incomplete archive coverage stays open, and so do three things the model does not yet cover: suffix history from a cached state, rollback of a cached item by a membership query, and anchor windows per fork.
 - Which failures require retrying the same point, and which require explicit terminal selection of a new point?
 
 The first formal design slice should model acquisition, reads, rollback, expiry and eviction before optimizing physical storage.

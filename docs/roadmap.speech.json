@@ -37,7 +37,7 @@
       "pause": 400
     },
     {
-      "text": "Specify per-block publication, branch correction and how a terminal recognizes that a previously accepted chainpoint was abandoned. Define the evidence needed to establish continued ancestry and an explicit settlement condition for irreversible effects. Several anchors agreeing at one point does not supply settlement.",
+      "text": "Specify per-block publication, branch correction and how a terminal recognizes that a previously accepted chainpoint was abandoned. What a terminal's cache does across a rollback is modelled in the cached frontier section: a certain cached item stays canonical after a rollback of at most the security parameter, and a probable entry is kept only when the next walk reaches its item. The wire form of the correction belongs to issue #17. Define the evidence needed to establish continued ancestry and an explicit settlement condition for irreversible effects. Several anchors agreeing at one point does not supply settlement.",
       "pause": 400
     },
     {
@@ -169,6 +169,6 @@
   ],
   "_source": {
     "file": "roadmap.md",
-    "sha256": "06b57bd868af59990aacc4587a5eccdd2e89bc993edcf7dfbe317a73091da2b6"
+    "sha256": "4a0ac96f22e848d09c3f4c28b1f63b640ef7eeb3aeef22aae39a72481b072c87"
   }
 }
