@@ -12,7 +12,8 @@ decides where a walk stops. The certain cache rests on the inherited rollback mo
 | Slice | Branch | Deliverable | Prerequisite |
 | --- | --- | --- | --- |
 | cached-frontier | feat/41-cached-frontier (on the lineage head) | Frontier module: walkGraph, equivalence, certain and probable caches, counterexamples, mutation script, `frontier` journeys | lineage completeness accepted |
-| suffix-and-windows | same branch, later | suffix history from a cached state, cached-item rollback, anchor windows | cached-frontier accepted |
+| suffix-history | feat/41-suffix-history (from main) | Suffix module: suffix state and sequence soundness, refusal, cached-item rollback, counterexamples, mutation script, `history-suffix` journeys | cached-frontier merged |
+| anchor-windows | later branch from main | per-anchor windows intersected under the agreement policy, newest common point | suffix-history merged |
 
 Documentation of both on the design pages lands in a later documentation change. CI runs
 `./tools/check-model.sh` and `./tools/check-docs.sh`; each slice adds its journeys and mutation script

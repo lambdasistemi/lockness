@@ -26,11 +26,30 @@ counterexamples.
 | mutation-controls | Every new theorem has a mutated copy of the production source on which the unchanged proof fails, run in `./tools/check-model.sh`. |
 | inherited-preservation | No inherited declaration, premise, scenario or control changes. |
 
+## Suffix history from a kept item
+
+As a terminal that already accepted the relevant history up to an item X and kept the state there, I
+ask only for the history after X, fold it from the kept state and accept it when the fold rebuilds the
+committed root at my selected point. When X is no longer on the chain at my selected point, I discard
+it and every newer kept item back to the newest kept item that is, and ask for the history after that
+one.
+
+As a design reviewer, I run `lake exe lockness-sim history-suffix <scenario>` to see each statement and
+its counterexamples.
+
+| Requirement | Observable success |
+| --- | --- |
+| suffix-state | When the kept state is reached from the initial state over some relevant history, an accepted suffix rebuilds the honest state at the selected point, under the premises of the full-history state guarantee. No hash chain is needed. |
+| suffix-sequence | When the relevant history is a hash chain (each relevant item names its predecessor's id, ids bind items, a reached state commits to the id of its last item) and the suffix's first relevant item names X and each next one names its predecessor, the kept history followed by the suffix is the honest relevant history at the selected point. |
+| suffix-refusal | A suffix that does not start at the kept item, or whose first relevant item does not name it, is refused at the selected point and never rebuilt. |
+| suffix-counterexample | With the hash-chain premise removed, a suffix from another branch is accepted and the sequence is not the honest one. With the link check removed, a suffix that skips honest items is accepted. Compiled witnesses and refutations. |
+| cached-item-rollback | Reconciliation asks, newest first, whether each kept item is on the chain at the selected point, discards every kept item newer than the newest one whose inclusion is confirmed, and folds the suffix from that one only. Under a sound inclusion check, the state used is that of an item on the chain at the selected point, and no state from two branches is combined. Keeping an excluded item and folding after it breaks this. |
+| suffix-controls | Every new theorem has a mutated copy of the production source on which the unchanged proof fails, run in `./tools/check-model.sh`. |
+
 ## Non-goals
 
-The first part of #41 (suffix history from a cached state, rollback of a cached item by a membership
-query, anchor windows, receipts) is a later slice; documentation pages; wire encodings (#17); concrete
-application folds; a numeric depth.
+Anchor windows and receipts are a later slice; wire encodings (#17); concrete application folds; a
+numeric depth.
 
 ## Evidence boundaries
 
