@@ -15,3 +15,4 @@
 - [x] cached-item-rollback: a cached item not on the chain at the selected point is discarded back to the newest one that is.
 - [x] suffix-controls: mutation script and `history-suffix` journeys wired into the model gate.
 - [ ] anchor-windows: per-anchor windows intersected under the agreement policy; newest common point selected.
+- [ ] windows-controls: mutation script and `anchors` journeys wired into the model gate.

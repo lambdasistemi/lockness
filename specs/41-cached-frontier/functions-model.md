@@ -9,6 +9,9 @@
 | verifySuffix | policy : Policy; links : HashChainLinks; selectedPoint : Chainpoint; appRoot : Root; kept : KeptItem; answer : SuffixAnswer | Except Refusal HistoryResult |
 | acceptSuffix | policy; links; publications : List Publication; selectedPoint; provider : Provider; suffixes : Chainpoint → Option SuffixAnswer; kept | Except Refusal HistoryClaim |
 | reconcileKept | inclusion : InclusionCheck; selectedPoint; root : Root; kept : List KeptItem (oldest first) | Option KeptItem × List KeptItem |
+| endorsers | policy : Policy; windows : List AnchorWindow; point : Chainpoint | List Key |
+| chainView | policy; windows | List Chainpoint |
+| selectPoint | policy; windows | Option Chainpoint |
 
 verifySuffix refuses at the selected point a suffix whose start is not the kept item's id or whose
 relevant items are not linked from it; otherwise it folds the relevant suffix from the kept state and

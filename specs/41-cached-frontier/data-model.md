@@ -18,3 +18,12 @@
   the last item a state commits to.
 - Inclusion check: the provider's claim that an item is on the chain at the selected point, checked
   against the root accepted there; its soundness is a premise.
+
+## Anchor windows
+
+- Anchor window: a trusted anchor's key and the points it publishes on its current fork, oldest first.
+  Taken as input by each command; nothing is carried between commands.
+- Endorsers of a point: the trusted keys whose windows contain it, without duplicates.
+- Chain view: the points whose endorsers form a set the agreement policy accepts.
+- Selected point: the point of the view with the greatest slot; none when the view is empty or two
+  distinct points share the greatest slot.
